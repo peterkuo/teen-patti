@@ -86,3 +86,9 @@ node tools/publish-app.mjs teen-patti --sync --queue
 ## 已知限制與下一步
 - 目前線上 P2P 雙視窗測試係以同瀏覽器 `BroadcastChannel` 驗證 SRA 封印流程；跨網段 WebRTC 仍依 PeerJS 雲端訊令伺服器可用性而定。
 - 建議下一個批次冷卻解除後執行上述一鍵補發布指令，並將本次「True Blind SRA 封印信封」與「非自己回合可隨時翻開看牌 UX」經驗回饋給撲克家族共享知識庫。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/teen-patti](https://github.com/peterkuo/teen-patti)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/teen-patti/](https://peterkuo.github.io/teen-patti/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `f8b998648f5b38e98ff64f8c82b58f0f78535883`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
