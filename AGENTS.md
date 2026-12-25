@@ -1,0 +1,23 @@
+# teen-patti — Project Instructions
+
+- Use Traditional Chinese (Taiwan) for collaboration and handoff docs; public UI, HTML, README, and MIT `LICENSE` are English-first with 18 locales.
+- Belongs to the **Poker Games family** — strictly obeys `../webapp-kit/docs/POKER-GAME-SPEC.md` and `../webapp-kit/docs/KNOWLEDGE-POKER.md`.
+- Core rules & architecture:
+  - Dual-school 3-card poker: **Indian Teen Patti** (default: Sequence > Color, A-2-3 2nd highest, voluntary Sideshow) & **Chinese Zha Jin Hua** (Color > Sequence, A-2-3 lowest, forced compare, optional 2-3-5 unsuited beats Trail).
+  - Variants: Muflis (lowball reverse), AK47 wildcards, max blind rounds, pot limit multiplier — all synced across `TEENPATTI-RECORD v1`, share links, puzzles, P2P lobby, and AI.
+  - Zero-trust Mental Poker (`mental-poker.js`, 257-bit SRA): **true blind sealed envelopes** stay un-decrypted until the player clicks **See Cards**; pairwise Sideshow exchange; post-hand 52-card proof verification.
+  - Transport prefix: `taione-tpt-` (excluded from `offline.html`).
+  - Pure casual virtual chips only — zero real money, top-ups, or gambling links.
+- Verification commands (run inside `C:\projects\webApp\teen-patti`):
+  - `node tools/offline.mjs`
+  - `node tools/test-differential.mjs`
+  - `node tools/test-properties.mjs`
+  - `node tools/calibrate-levels.mjs`
+  - `node tools/test-mutation.mjs`
+  - `node tools/test-crypto-p2p.mjs`
+  - `node --test tools/verify.mjs`
+  - `node tools/test-e2e-edge.mjs`
+- Terminological & static rules:
+  - Undo/Forward labels use `↶ 悔棋 │ ↷ 前進` (never `重做`, never `讓子`).
+  - Avoid `location.reload`, bare storage identifier references, `data-text="browserUpdates"` in JS, literal `WebSocket` in `offline.html`, and external CDNs.
+  - Keep `<details id="versions">` inside `<!-- web:install -->`, R042 `by TaiOne` + `webApps` link, and feedback link whitelist prefix intact.

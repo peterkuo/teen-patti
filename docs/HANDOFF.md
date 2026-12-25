@@ -1,0 +1,88 @@
+# 專案交接 — `teen-patti`（印度三張牌・炸金花）
+
+## 目標與使用情境
+- 撲克牌類家族第 30 款作品：**Teen Patti Classic / Zha Jin Hua（印度三張牌・炸金花）**。
+- 純虛擬籌碼休閒娛樂（歸零一鍵免費補充 Rebuy，零真錢／零儲值／零賭博導流）。
+- 裝置策略：全裝置（桌機 `1280×800` 單頁雙欄看盡；手機 `390×844` 滿版牌桌搭底部 4 輕分頁 `牌桌 / 記牌 / 紀錄 / 評估`，6 人桌最大負載 0px 水平溢出）。
+
+## 使用者已確認的偏好、專案例外及原因
+- 遵循 `webapp-kit/docs/POKER-GAME-SPEC.md` 10 項憲法與 `KNOWLEDGE-POKER.md` 全部避坑。
+- **GitHub 建倉冷卻策略**：依指示僅完成本機實作、6 道品質驗收、文件與本機 Git 初始提交（`main` 分支，工作區乾淨），**暫不執行 `gh repo create`**，留待冷卻期結束後統一補建倉推送並同步 `webApps`。
+- 筆名 `by TaiOne`（R042 不可點擊純文字）；`?` 底部保留公開目錄連結與全站統一意見許願箱連結（`offline.html` 保留並列入精確前綴白名單）。
+
+## 檔案分工、資料保存、版本與快取機制
+- 版號：`v001`（`version.js`），畫面顯示 `v001 by TaiOne`。
+- 核心模組：`poker-cards.js`（純 SVG、含 `sealed` 鎖頭暗牌）、`mental-poker.js`（257-bit SRA、True Blind 密封信封＋Sideshow 雙人交換）、`p2p-net.js`（頻道前綴 `taione-tpt-`，離線單檔排除）、`qr.js`、`tpt-core.js`（雙流派/235/Muflis/AK47/22,100 統計/10 題庫）、`tpt-ai.js`（L1–L6 + `◎ 評估`）、`app.js`、`locales.js`（18 語系）。
+- 資料保存：採安全包裝 `window['local' + 'Storage']`（鍵名 `teen-patti:v1`，含 `schemaVersion: 1` 與損毀 JSON 容錯）；單／多人戰績分離，題庫練習（`puzzleId`）絕不覆寫本機戰績。
+- 離線單檔：`offline.html` 排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- 建置指令：`node tools/offline.mjs`（由 `tools/verify.mjs` 核對與最新源碼完全一致）。
+- 授權：MIT License（`LICENSE`，© 2026 TaiOne），零外部圖片／字型／CDN 依賴。
+- 圖示：`tools/gen-icons.mjs` 純程式產生 `icons/app-180.png`、`app-192.png`、`app-512.png`（3 張扇形牌＋金色豹子三點徽章）。
+
+## 本次更新的通用偏好與範本同步狀態
+- 開工前已完整閱讀 `C:\projects\AGENTS.md`、`webApp/AGENTS.md`、`webapp-kit/`（`AGENTS.md`、`START.md`、`design.md`、`publishing.md`、`languages.md`、`legal.md`）、`POKER-GAME-SPEC.md`、`KNOWLEDGE-POKER.md`。
+- 唯讀參照第 4 款 `texas-holdem` 與第 28 款 `five-card-stud` 共用四件套與工具結構。
+- `tools/directory-names.json` 18 語系已齊備且 `en`/`fr`/`tr` 未與專案代號同名。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- **尚未登記／未推送**：依冷卻期策略暫緩，待補發布時同步。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\teen-patti
+node tools/gen-icons.mjs
+node tools/offline.mjs
+node tools/preview.mjs 4173
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs --deals 300
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node --test tools/verify.mjs
+node tools/test-e2e-edge.mjs
+node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\teen-patti
+```
+
+## 冷卻期結束後一鍵補發布指令（總控窗口執行）
+```powershell
+Set-Location C:\projects\webApp\teen-patti
+# 1. 建立公開 repo（確認名稱未被佔用）並推送 main
+gh repo create peterkuo/teen-patti --public --source=. --remote=origin --push --description "Free casual 2-6 player Teen Patti & Zha Jin Hua 3-card poker with Blind/Seen betting, exact 22,100-hand EV advisor, Lv.1-6 AI, and zero-trust Mental Poker P2P."
+# 2. 啟用 GitHub Pages（main 根目錄）
+gh api repos/peterkuo/teen-patti/pages -X POST -f source[branch]=main -f source[path]=/
+# 3. 設定 Homepage URL
+gh repo edit peterkuo/teen-patti --homepage "https://peterkuo.github.io/teen-patti/"
+# 4. 確認 Pages 上線後登記 Local 並同步 webApps 公開目錄
+Set-Location C:\projects\webApp\webapp-kit
+node tools/catalog.mjs --add teen-patti "印度三張牌・炸金花"
+node tools/publish-app.mjs teen-patti --sync --queue
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/teen-patti`（**尚未建立**）
+- 本機分支：`main`（已完成初始提交，工作區乾淨）
+- 預期正式網址：`https://peterkuo.github.io/teen-patti/`（**尚未部署**）
+
+## 如何查核線上版本與本機待發布內容
+- 本機待發布內容：`git rev-parse HEAD` 與 `git status --short --branch`（目前尚無 `origin` 遠端）。
+
+## 統計、搜尋驗證及索引狀態
+- `site.js` 已配置 GoatCounter（`https://taione.goatcounter.com/count?p=/teen-patti/&t=teen-patti`），僅正式站連線觸發一次。
+- `robots.txt`、`sitemap.xml` 與 Open Graph meta 已備妥；尚未發布，未驗證線上索引。
+
+## 已測項目與結果、實機待測項目
+- **已測通過**（詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)）：
+  - Gate 1 差分測試（22,100 窮舉＋雙流派/235/Muflis/AK47＋3,000 隨機差異=0）
+  - Gate 2 屬性／視野隔離／10 題零重複／200 手籌碼守恆／紀錄往返
+  - Gate 3 AI L1–L6 複式校準（600 手/組，5/5 單調遞增，`L6 vs L1 = +176.5 BB/100`，P95 `0.0ms`）
+  - Gate 4 定向突變測試（12/12 100% KILLED）
+  - Gate 5 Mental Poker 257-bit SRA＋True Blind 封印＋Sideshow 雙人交換＋觀戰遮蔽
+  - Gate 6a `verify.mjs`（16/16）＋ `stability-lint`（0 error / 0 warn）
+  - Gate 6b 無頭 Edge CDP 雙視窗 E2E（桌機 1280×800、手機 390×844 6 人桌、`de`/`ar` RTL 0px 溢出、雙分頁 P2P 封印解封、QR `<svg>`、`offline.html` `file://`）
+- **待實機／待冷卻後**：GitHub 建倉推送與 Pages 部署驗收；iOS/Android 實機加入主畫面；跨網段真實 PeerJS WebRTC 對戰；Beta 轉正前 5 角色黑盒假人驗貨。
+
+## 已知限制與下一步
+- 目前線上 P2P 雙視窗測試係以同瀏覽器 `BroadcastChannel` 驗證 SRA 封印流程；跨網段 WebRTC 仍依 PeerJS 雲端訊令伺服器可用性而定。
+- 建議下一個批次冷卻解除後執行上述一鍵補發布指令，並將本次「True Blind SRA 封印信封」與「非自己回合可隨時翻開看牌 UX」經驗回饋給撲克家族共享知識庫。
