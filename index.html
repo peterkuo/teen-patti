@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Teen Patti Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -151,6 +151,7 @@
           <!-- End-of-Hand Showdown Overlay -->
           <div id="handResult" class="hand-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title" data-text="winTitle">Hand Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -229,7 +230,7 @@
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill" data-text="evalOff">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill eval-status-btn" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to compare Blind half-stake EV vs Seeing cards, exact 22,100 percentile, pot odds, and recommended move.</p>
@@ -484,7 +485,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

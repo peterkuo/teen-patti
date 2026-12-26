@@ -120,3 +120,16 @@ node tools/publish-app.mjs teen-patti --sync --queue
   - `state-test.mjs`（1,000 games, 0 errors）
   - `test-e2e-edge.mjs`（desktop 1280×800 = 0px, mobile 6p 390×844 = 0px, de/ar = 0px, errors = 0）
   - `stability-lint teen-patti`（0 error / 0 warn）＋ `stability-smoke teen-patti`（5/5 gates）
+
+## 版面與互動規範對齊（2026-12-27 · `v003`）
+- **版本號**：`v002` → `v003`（`version.js`、`index.html`、`offline.html` 已同步重建）。
+- **完成對齊項目**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：對齊 `tripeaks-solitaire` 黃金範本，採 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方，零重複 DOM `id`、不影響手機頂列；左側牌桌 `1280×800` 滿高 `782px`（與 `.topbar` 頂齊、與右側欄底齊），自適應放大牌面（手牌 SVG `cardW=85px`、對手牌 `clamp(36px, min(3.4vw, 5.4vh), 52px)`）；桌機 6 人與手機 `390×844` 6 人 4 分頁／`de`／`ar`（RTL）均 `0px` 水平溢出。
+  2. **統一座位編號標示（18 語系）**：新增 `seatSelf`／`seatTag`／`closeLabel`／`toastAssistOff` 18 語系鍵；於牌桌座位（含莊家 `D` 徽章補齊至玩家自身 `#selfInfo`）、計分板 `#scoreScopeNote`、行動紀錄 `#actionLog`、結算明細 `#resultWinners`、回合與比牌提示列一致標示 `1 號座（你）` / `2 號座` 等編號（保留 AI 標籤與既有 `TEENPATTI-RECORD v1` 相容性）。
+  3. **Pointer-Events 隔離與座標 Hit-Test**：`.seats-layer`、`.seat-node` 與 `.pcard-svg` 設 `pointer-events: none`，並於 E2E 加入可見啟用按鈕 `document.elementFromPoint` 命中檢查。
+  4. **消滅偽按鈕與結算彈窗 `×` 關閉鍵**：`#evalStatusTag` 由 `<span>` 改為真正可點擊 `<button>`（點擊確實切換評估開關並同步 `aria-pressed`／樣式／文字，多人模式關閉輔助時給明確 Toast）；`#handResult` 結算彈窗右上角補低調 `#resultCloseBtn`（`×`，支援 `inset-inline-end` RTL 與 `Escape` 關閉），不擋玩家檢視攤牌結果。
+- **驗證結果（全 PASS）**：
+  - `node tools/offline.mjs`：已重建。
+  - `node --test tools/verify.mjs`：16/16 PASS。
+  - `stability-lint.mjs`：0 error / 0 warn。
+  - `node tools/test-e2e-edge.mjs`：`desktop(1280x800)=0px tableH=782 cardW=85 d6=0px, mobile6p(390x844)=0px, de/ar/arDesk=0px, eval-btn+result-x+hit-test=OK, seat-labels=OK, errors=0`。

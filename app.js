@@ -219,6 +219,11 @@
     const verEl = $('version');
     if (verEl) verEl.textContent = RELEASE + ' by TaiOne';
 
+    const closeTxt = t.closeLabel || 'Close';
+    for (const cBtn of document.querySelectorAll('.dialog-close, #resultCloseBtn')) {
+      cBtn.setAttribute('aria-label', closeTxt);
+    }
+
     const fb = $('feedbackLink');
     if (fb) {
       fb.setAttribute('href', `https://peterkuo.github.io/webApps/feedback/?app=teen-patti&v=${encodeURIComponent(RELEASE)}&lang=${encodeURIComponent(lang)}`);
@@ -295,7 +300,7 @@
     clearTimeout(sideshowRevealTimer);
     sideshowReveal = {
       oppSeat,
-      oppName: state.players[oppSeat]?.name || `P${oppSeat + 1}`,
+      oppName: formatSeatLabel(oppSeat, heroSeat),
       oppCards: oppCards.slice(),
       heroWon: entry.loser !== heroSeat,
       tied: Boolean(entry.tied)
@@ -331,12 +336,28 @@
     return seatConfigs.filter(s => !s.isAI).length;
   }
 
-  function canUseEvalForSeat(seat) {
-    if (!evalEnabled) return false;
+  function isEvalPolicyAllowed(seat) {
+    if (isSpectator) return false;
     if (playMode === 'solo' || currentPuzzle) return true;
     if (assistPolicy === 'all') return true;
     if (assistPolicy === 'seat0' && seat === 0) return true;
     return false;
+  }
+
+  function canUseEvalForSeat(seat) {
+    return evalEnabled && isEvalPolicyAllowed(seat);
+  }
+
+  function formatSeatLabel(seatIdx, heroSeat) {
+    const p = state && Number.isInteger(seatIdx) ? state.players[seatIdx] : null;
+    if (heroSeat >= 0 && seatIdx === heroSeat) {
+      return (t.seatSelf || 'Seat {n} (You)').replace('{n}', String(seatIdx + 1));
+    }
+    const base = (t.seatTag || 'Seat {n}').replace('{n}', String(seatIdx + 1));
+    if (p && p.name && !/^(?:You|P\d+|AI \d+)$/.test(p.name)) {
+      return `${base} · ${p.name}`;
+    }
+    return base;
   }
 
   function startNewHand(opts) {
@@ -585,7 +606,7 @@
       if (undoStack.length === 0) return;
     }
     if (playMode === 'local' && seatCountHuman() >= 2) {
-      pendingUndoReq = { fromName: state.players[viewingSeat]?.name || 'P' };
+      pendingUndoReq = { fromName: formatSeatLabel(viewingSeat, -1) };
       $('undoReqDesc').textContent = t.undoRequestDesc.replace('{name}', pendingUndoReq.fromName);
       $('undoReqDialog').showModal();
       return;
@@ -662,7 +683,7 @@
       top.className = 'seat-top-line';
       const name = document.createElement('span');
       name.className = 'seat-name';
-      name.textContent = p.name;
+      name.textContent = formatSeatLabel(p.seat, heroSeat);
       top.append(name);
       if (state.dealer === p.seat) {
         const dp = document.createElement('span');
@@ -677,6 +698,12 @@
 
       const meta = document.createElement('div');
       meta.className = 'seat-meta-line';
+      if (p.isAI) {
+        const aiTag = document.createElement('span');
+        aiTag.className = 'seat-act';
+        aiTag.textContent = 'AI';
+        meta.append(aiTag);
+      }
       const stk = document.createElement('span');
       stk.className = 'seat-stack';
       stk.textContent = String(p.stack);
@@ -730,7 +757,7 @@
     // Guard: sync anti-peek curtain AND hide tracker hero marks before ANY early return!
     if (curtain) curtain.hidden = !curtainPending;
     if (curtainPending && state && state.players[heroSeat]) {
-      $('curtainDesc').textContent = t.passDesc.replace('{name}', state.players[heroSeat].name);
+      $('curtainDesc').textContent = t.passDesc.replace('{name}', formatSeatLabel(heroSeat, -1));
       if (heroBox) heroBox.replaceChildren();
       if (seeBtn) seeBtn.hidden = true;
       renderTracker(heroSeat, true);
@@ -784,7 +811,8 @@
 
     const selfInfo = $('selfInfo');
     if (selfInfo) {
-      selfInfo.innerHTML = `${escapeHtml(hero.name)} · <strong>${hero.stack}</strong>`;
+      const dealerHtml = state.dealer === heroSeat ? '<span class="d-pill">D</span>' : '';
+      selfInfo.innerHTML = `<span>${escapeHtml(formatSeatLabel(heroSeat, heroSeat))}</span>${dealerHtml} · <strong>${hero.stack}</strong>`;
     }
     const rebuyBtn = $('rebuyBtn');
     if (rebuyBtn) rebuyBtn.hidden = !(state.ended && hero.stack < state.rules.bootAmt && !isSpectator);
@@ -860,7 +888,7 @@
       if (leg.sideshowTargets.length >= 2) {
         sideshowBtn.textContent = `${t.sideshowBtn} (${leg.callAmt}) ▾`;
       } else {
-        const tgtName = state.players[leg.sideshowTarget]?.name || '';
+        const tgtName = leg.sideshowTarget >= 0 ? formatSeatLabel(leg.sideshowTarget, heroSeat) : '';
         sideshowBtn.textContent = tgtName
           ? `${t.sideshowBtn} ${tgtName} (${leg.callAmt})`
           : `${t.sideshowBtn} (${leg.callAmt})`;
@@ -882,7 +910,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mini-btn';
-          btn.textContent = state.players[tSeat]?.name || `P${tSeat + 1}`;
+          btn.textContent = formatSeatLabel(tSeat, heroSeat);
           btn.onclick = () => performAction(heroSeat, 'sideshow', { targetSeat: tSeat });
           ssTargetRow.append(btn);
         }
@@ -921,8 +949,8 @@
     const ssBanner = $('sideshowBanner');
     if (ssBanner) {
       if (state.pendingSideshow) {
-        const fromN = state.players[state.pendingSideshow.from]?.name || 'P';
-        const tgtN = state.players[state.pendingSideshow.target]?.name || 'P';
+        const fromN = formatSeatLabel(state.pendingSideshow.from, heroSeat);
+        const tgtN = formatSeatLabel(state.pendingSideshow.target, heroSeat);
         ssBanner.className = 'sideshow-banner';
         ssBanner.textContent = state.pendingSideshow.target === heroSeat
           ? `${fromN} ${t.sideshowIncoming}`
@@ -952,7 +980,7 @@
         if (leg.mustSee) banner.textContent = t.mustSeeNotice;
         else {
           const curP = state.players[state.turn];
-          banner.textContent = `${curP.name} (${curP.seen ? t.seenBadge : t.blindBadge})`;
+          banner.textContent = `${formatSeatLabel(curP.seat, heroSeat)} (${curP.seen ? t.seenBadge : t.blindBadge})`;
         }
       } else {
         banner.textContent = '';
@@ -971,7 +999,7 @@
     }
   }
 
-  function renderScoreboard() {
+  function renderScoreboard(heroSeat) {
     const grid = $('scoreboardGrid');
     const note = $('scoreScopeNote');
     if (!grid || !state) return;
@@ -996,7 +1024,10 @@
       cell.append(n, v);
       grid.append(cell);
     }
-    if (note) note.textContent = isSolo ? t.scoreScopeSolo : t.scoreScopeMulti;
+    if (note) {
+      const scopeTxt = isSolo ? t.scoreScopeSolo : t.scoreScopeMulti;
+      note.textContent = heroSeat >= 0 ? `${scopeTxt} · ${formatSeatLabel(heroSeat, heroSeat)}` : scopeTxt;
+    }
   }
 
   function renderTracker(heroSeat, hideHero) {
@@ -1047,16 +1078,18 @@
     }
   }
 
-  function renderLog() {
+  function renderLog(heroSeat) {
     const ol = $('actionLog');
     if (!ol || !state) return;
     ol.replaceChildren();
     for (const a of state.actions) {
       const li = document.createElement('li');
-      const pName = state.players[a.seat]?.name || `P${a.seat + 1}`;
+      const pName = formatSeatLabel(a.seat, heroSeat);
+      const tgtName = Number.isInteger(a.target) && a.target >= 0 ? formatSeatLabel(a.target, heroSeat) : '';
+      const loserName = Number.isInteger(a.loser) && a.loser >= 0 ? formatSeatLabel(a.loser, heroSeat) : '';
       if (a.action === 'see') li.textContent = `${pName}: ${t.seeCardsBtn}`;
-      else if (a.action === 'sideshow') li.textContent = `${pName} → ${state.players[a.target]?.name || ''}: ${t.sideshowBtn} (${a.amount})${a.loser >= 0 ? ` · out: ${state.players[a.loser]?.name}` : ''}`;
-      else if (a.action === 'sideshow_accept') li.textContent = `${pName}: ${t.accept} · out: ${state.players[a.loser]?.name}`;
+      else if (a.action === 'sideshow') li.textContent = `${pName} → ${tgtName}: ${t.sideshowBtn} (${a.amount})${loserName ? ` · out: ${loserName}` : ''}`;
+      else if (a.action === 'sideshow_accept') li.textContent = `${pName}: ${t.accept}${loserName ? ` · out: ${loserName}` : ''}`;
       else if (a.action === 'sideshow_decline') li.textContent = `${pName}: ${t.decline}`;
       else li.textContent = `${pName}: ${a.action.toUpperCase()}${a.amount ? ' ' + a.amount : ''} → pot ${a.potAfter}`;
       ol.append(li);
@@ -1072,7 +1105,8 @@
 
     const allowed = canUseEvalForSeat(heroSeat) && !curtainPending && !isSpectator;
     pill.textContent = allowed ? t.evalOn : t.evalOff;
-    pill.className = 'status-pill' + (allowed ? ' on' : '');
+    pill.className = 'status-pill eval-status-btn' + (allowed ? ' on' : '');
+    pill.setAttribute('aria-pressed', allowed ? 'true' : 'false');
 
     if (!allowed || !state || state.ended || heroSeat < 0) {
       if (mobBar) mobBar.hidden = true;
@@ -1154,7 +1188,7 @@
     }
   }
 
-  function renderResult() {
+  function renderResult(heroSeat) {
     const ov = $('handResult');
     if (!ov || !state) return;
     if (!state.ended || resultDismissed) {
@@ -1192,7 +1226,7 @@
       const ev = (p.revealed && p.cards.length === 3) ? Core.evalHand(p.cards, state.rules) : null;
       const top = document.createElement('div');
       top.className = 'win-top';
-      top.innerHTML = `<span>${escapeHtml(p.name)}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? escapeHtml(t.killedBy235Tag) : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
+      top.innerHTML = `<span>${escapeHtml(formatSeatLabel(p.seat, heroSeat))}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? escapeHtml(t.killedBy235Tag) : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
       row.append(top);
       if (p.revealed && p.cards.length === 3) {
         const cr = document.createElement('div');
@@ -1213,11 +1247,11 @@
     renderSeats(hs >= 0 ? hs : 0);
     renderHand(hs >= 0 ? hs : 0);
     renderActionButtons(hs);
-    renderScoreboard();
+    renderScoreboard(hs);
     if (!curtainPending) renderTracker(hs, false);
-    renderLog();
+    renderLog(hs);
     renderEval(hs);
-    renderResult();
+    renderResult(hs);
   }
 
   function escapeHtml(s) {
@@ -1350,7 +1384,7 @@
       const row = document.createElement('div');
       row.className = 'seat-cfg-row';
       const lbl = document.createElement('span');
-      lbl.textContent = `#${i + 1}`;
+      lbl.textContent = (t.seatTag || 'Seat {n}').replace('{n}', String(i + 1));
       const sel = document.createElement('select');
       const hOpt = document.createElement('option');
       hOpt.value = 'human'; hOpt.textContent = t.seatHuman;
@@ -1567,6 +1601,11 @@
     $('redoBtn').onclick = handleForward;
 
     const toggleEval = () => {
+      const hs = activeHumanSeat();
+      if (!isEvalPolicyAllowed(hs)) {
+        showToast(t.toastAssistOff || 'Computer assist is off.');
+        return;
+      }
       evalEnabled = !evalEnabled;
       if (evalEnabled) {
         if (window.innerWidth <= 959) switchTab('eval');
@@ -1575,6 +1614,7 @@
       renderAll();
     };
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mPuzzleBtn').onclick = () => { renderPuzzleList(); $('puzzleDialog').showModal(); };
 
     const newHandAction = () => {
@@ -1586,7 +1626,9 @@
     $('mNewBtn').onclick = newHandAction;
     $('resultNextBtn').onclick = newHandAction;
 
-    $('resultReplayBtn').onclick = () => { resultDismissed = true; renderAll(); };
+    const dismissResult = () => { resultDismissed = true; renderAll(); };
+    $('resultReplayBtn').onclick = dismissResult;
+    $('resultCloseBtn').onclick = dismissResult;
     $('showResultBtn').onclick = () => { resultDismissed = false; renderAll(); };
     $('resultShareBtn').onclick = openShareDialog;
     $('shareBtn').onclick = openShareDialog;
@@ -1801,6 +1843,11 @@
     document.addEventListener('keydown', ev => {
       if (document.querySelector('dialog[open]') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (ev.key === 'Escape' && state?.ended && !resultDismissed) {
+        resultDismissed = true;
+        renderAll();
+        return;
+      }
       if (ev.key === '?') {
         $('help').click();
         return;

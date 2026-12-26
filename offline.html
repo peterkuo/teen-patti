@@ -162,7 +162,7 @@ html[data-felt="linen"] .host-ai-badge, html[data-felt="linen"] .pot-limit-tag {
 .seat-node {
   position: absolute; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
-  min-width: 132px; max-width: 170px; z-index: 3;
+  min-width: 132px; max-width: 170px; z-index: 3; pointer-events: none;
 }
 .seat-chip {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -191,6 +191,7 @@ html[data-felt="linen"] .seat-stack { color: #7a4b00; }
 .seat-act { font-size: 0.63rem; color: var(--felt-muted); white-space: nowrap; text-transform: uppercase; }
 
 .seat-tpt-cards { display: flex; align-items: center; justify-content: center; gap: 3px; padding-top: 2px; }
+.pcard-svg { pointer-events: none; }
 .seat-tpt-cards .pcard-svg { width: 32px; height: 45px; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35)); }
 .seat-bet-pill {
   font-size: 0.64rem; font-weight: 800; font-variant-numeric: tabular-nums;
@@ -400,6 +401,15 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
 
 .status-pill { font-size: 0.70rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .status-pill.on { background: #e1f2e7; color: #1f6b43; }
+.eval-status-btn {
+  cursor: pointer; border: 1px solid var(--line);
+  min-height: 28px; padding: 2px 10px; line-height: 1.2;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.eval-status-btn:hover { background: var(--bg); border-color: var(--accent); }
+.eval-status-btn.on { border-color: #84b898; }
+.eval-status-btn.on:hover { background: #d0ebd9; }
+.eval-status-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .eval-body { overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 7px; font-size: 0.79rem; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
@@ -416,11 +426,16 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
   display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 20; backdrop-filter: blur(2px);
 }
 .result-card {
+  position: relative;
   width: min(490px, 100%); max-height: 92%; overflow-y: auto;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line);
   border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; text-align: center;
 }
-.result-title { margin: 0; font-size: 1.12rem; }
+.result-close-btn {
+  position: absolute; top: 8px; inset-inline-end: 8px;
+  width: 34px; height: 34px; min-width: 34px; min-height: 34px; font-size: 1.05rem;
+}
+.result-title { margin: 0; font-size: 1.12rem; padding-inline: 36px; }
 .result-sub { margin: 0; color: var(--muted); font-size: 0.82rem; }
 .result-crypto { font-size: 0.76rem; padding: 3px 8px; border-radius: 999px; background: #e1f2e7; color: #1f6b43; align-self: center; font-weight: 700; }
 .result-crypto.fail { background: #fbe6e4; color: #9c2218; }
@@ -509,6 +524,46 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
   box-shadow: 0 6px 20px rgba(0,0,0,0.28); max-width: calc(100vw - 24px); text-align: center;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row { flex-wrap: wrap; row-gap: 2px; }
+  .top-controls { width: 100%; justify-content: space-between; }
+  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .pane-side { grid-column: 2; grid-row: 2; padding-top: 8px; }
+  .table-felt { padding: 10px 14px; gap: 8px; }
+  .oval-arena { min-height: 290px; margin: 10px 12px 6px; }
+  .seat-node { min-width: 146px; max-width: 196px; }
+  .seat-name { max-width: 112px; }
+  .seat-tpt-cards .pcard-svg { width: clamp(36px, min(3.4vw, 5.4vh), 52px); height: auto; aspect-ratio: 70 / 100; }
+  .sideshow-reveal-cards .pcard-svg { width: clamp(40px, min(3.8vw, 6vh), 58px); height: auto; aspect-ratio: 70 / 100; }
+  .hero-cards { min-height: 0; gap: 8px; }
+  .hero-cards .pcard-svg { width: clamp(64px, min(7.2vw, 10.6vh), 98px); height: auto; aspect-ratio: 70 / 100; }
+  .self-zone { padding: 10px 12px; gap: 8px; }
+  .act-btn { min-height: 44px; }
+  .pot-pill { font-size: 0.9rem; padding: 4px 13px; }
+  .turn-banner { font-size: 0.86rem; padding: 4px 13px; }
+  .side-toolbar { gap: 4px; }
+  .tool-btn { padding: 0 7px; font-size: 0.76rem; }
+}
+
 /* Mobile Full-Viewport + Non-Overlapping Opponent Grid + 4 Bottom Tabs (<= 959px) */
 @media (max-width: 959px) {
   .topbar { padding: 4px 8px; gap: 4px; }
@@ -577,6 +632,8 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
   .act-btn { min-height: 44px; font-size: 0.79rem; padding: 0 6px; }
 
   .mobile-quick-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-top: 2px; }
+  .eval-status-btn { min-height: 44px; padding: 0 14px; }
+  .result-close-btn { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
   .mq-btn {
     min-height: 36px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
     background: var(--felt-chip); color: var(--felt-ink); font-size: 0.72rem; font-weight: 700;
@@ -607,7 +664,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Teen Patti Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -722,6 +779,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
           <!-- End-of-Hand Showdown Overlay -->
           <div id="handResult" class="hand-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title" data-text="winTitle">Hand Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -800,7 +858,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill" data-text="evalOff">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill eval-status-btn" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to compare Blind half-stake EV vs Seeing cards, exact 22,100 percentile, pot odds, and recommended move.</p>
@@ -1053,7 +1111,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1074,7 +1132,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 /*
@@ -1342,6 +1400,10 @@ const RELEASE = 'v002';
     act_sideshow_declined: 'DECLINED',
     seatHuman: 'Human',
     seatAiLevel: 'AI Lv.{n}',
+    seatSelf: 'Seat {n} (You)',
+    seatTag: 'Seat {n}',
+    closeLabel: 'Close',
+    toastAssistOff: 'Computer assist is off in Mode settings.',
     playPuzzle: 'Play',
     retryPuzzle: 'Retry',
     killedBy235Tag: ' (killed by 235)',
@@ -1589,6 +1651,10 @@ const RELEASE = 'v002';
     act_sideshow_declined: '拒比牌',
     seatHuman: '真人玩家',
     seatAiLevel: '電腦 Lv.{n}',
+    seatSelf: '{n} 號座（你）',
+    seatTag: '{n} 號座',
+    closeLabel: '關閉',
+    toastAssistOff: '目前模式設定已關閉電腦輔助評估。',
     playPuzzle: '開始挑戰',
     retryPuzzle: '重試本題',
     killedBy235Tag: '（被 2-3-5 吃掉）',
@@ -1797,6 +1863,10 @@ const RELEASE = 'v002';
     act_sideshow_declined: '拒比牌',
     seatHuman: '真人玩家',
     seatAiLevel: '电脑 Lv.{n}',
+    seatSelf: '{n} 号座（你）',
+    seatTag: '{n} 号座',
+    closeLabel: '关闭',
+    toastAssistOff: '当前模式设置已关闭电脑辅助评估。',
     playPuzzle: '开始挑战',
     retryPuzzle: '重试本题',
     killedBy235Tag: '（被 2-3-5 吃掉）',
@@ -1838,7 +1908,8 @@ const RELEASE = 'v002';
       browserUpdates: 'オンライン時は自動で更新を確認します。', download: 'オフライン HTML を保存',
       downloadHelp: 'オフラインで動く単一 HTML ファイルを保存します。', fixedVersion: 'この単一 HTML はバージョン固定で、自動更新されません。',
       feedbackLink: '不具合報告・ご要望・アイデア', moreApps: 'TaiOne の他のアプリを見る ↗',
-      cat_trail: 'トレイル（スリーカード）', cat_pureSequence: 'ピュアシーケンス', cat_sequence: 'シーケンス', cat_color: 'カラー（フラッシュ）', cat_pair: 'ペア', cat_highCard: 'ハイカード'
+      cat_trail: 'トレイル（スリーカード）', cat_pureSequence: 'ピュアシーケンス', cat_sequence: 'シーケンス', cat_color: 'カラー（フラッシュ）', cat_pair: 'ペア', cat_highCard: 'ハイカード',
+      seatSelf: '{n}番席（あなた）', seatTag: '{n}番席', closeLabel: '閉じる', toastAssistOff: 'モード設定でコンピュータ補助がオフになっています。'
     }),
     ko: patchLang({
       appTitle: '틴파티 3장 포커', modeSolo: 'AI 대전', modeLocal: '같은 기기', modeP2P: '온라인 P2P',
@@ -1849,7 +1920,8 @@ const RELEASE = 'v002';
       checkUpdate: '업데이트 확인 및 설치', updates: '설치된 앱은 수동 업데이트입니다. 업데이트 확인 및 설치를 누르세요.',
       browserUpdates: '온라인 시 자동으로 업데이트를 확인합니다.', download: '오프라인 HTML 저장',
       downloadHelp: '오프라인에서 작동하는 단일 HTML 파일을 저장합니다.', fixedVersion: '이 단일 HTML 파일은 버전이 고정되어 자동 업데이트되지 않습니다.',
-      feedbackLink: '문제 신고 / 제안 / 아이디어', moreApps: 'TaiOne의 다른 앱 보기 ↗'
+      feedbackLink: '문제 신고 / 제안 / 아이디어', moreApps: 'TaiOne의 다른 앱 보기 ↗',
+      seatSelf: '{n}번 좌석 (나)', seatTag: '{n}번 좌석', closeLabel: '닫기', toastAssistOff: '모드 설정에서 컴퓨터 보조가 꺼져 있습니다.'
     }),
     es: patchLang({
       appTitle: 'Teen Patti Clásico', modeSolo: 'Solo vs IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
@@ -1860,7 +1932,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Buscar e instalar actualizaciones', updates: 'La app instalada se actualiza manualmente. Pulsa Buscar e instalar actualizaciones.',
       browserUpdates: 'El navegador busca actualizaciones automáticamente en línea.', download: 'Descargar HTML sin conexión',
       downloadHelp: 'Guarda un archivo HTML independiente para jugar sin conexión.', fixedVersion: 'Este archivo HTML mantiene una versión fija y no se actualiza solo.',
-      feedbackLink: 'Reportar problema / sugerencia / idea', moreApps: 'Explorar otras apps de TaiOne ↗'
+      feedbackLink: 'Reportar problema / sugerencia / idea', moreApps: 'Explorar otras apps de TaiOne ↗',
+      seatSelf: 'Asiento {n} (Tú)', seatTag: 'Asiento {n}', closeLabel: 'Cerrar', toastAssistOff: 'La asistencia está desactivada en Modo.'
     }),
     pt: patchLang({
       appTitle: 'Teen Patti Clássico', modeSolo: 'Solo vs IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P Online',
@@ -1871,7 +1944,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Verificar e instalar atualizações', updates: 'Apps instalados atualizam manualmente. Toque em Verificar e instalar atualizações.',
       browserUpdates: 'O navegador verifica atualizações automaticamente quando online.', download: 'Baixar HTML offline',
       downloadHelp: 'Salva um arquivo HTML único que funciona offline.', fixedVersion: 'Este arquivo HTML permanece em versão fixa e não atualiza sozinho.',
-      feedbackLink: 'Relatar problema / sugestão / ideia', moreApps: 'Explorar outros apps de TaiOne ↗'
+      feedbackLink: 'Relatar problema / sugestão / ideia', moreApps: 'Explorar outros apps de TaiOne ↗',
+      seatSelf: 'Assento {n} (Você)', seatTag: 'Assento {n}', closeLabel: 'Fechar', toastAssistOff: 'A assistência está desativada em Modo.'
     }),
     fr: patchLang({
       appTitle: 'Teen Patti Classique', modeSolo: 'Solo vs IA', modeLocal: 'Passer & jouer', modeP2P: 'P2P en ligne',
@@ -1882,7 +1956,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Vérifier et installer les mises à jour', updates: 'Mise à jour manuelle. Touchez Vérifier et installer les mises à jour.',
       browserUpdates: 'Les visites en ligne vérifient automatiquement les mises à jour.', download: 'Télécharger HTML hors ligne',
       downloadHelp: 'Enregistre un fichier HTML autonome fonctionnant hors ligne.', fixedVersion: 'Ce fichier HTML reste à version fixe sans mise à jour automatique.',
-      feedbackLink: 'Signaler un bug / suggestion / idée', moreApps: 'Découvrir les autres apps de TaiOne ↗'
+      feedbackLink: 'Signaler un bug / suggestion / idée', moreApps: 'Découvrir les autres apps de TaiOne ↗',
+      seatSelf: 'Siège {n} (Vous)', seatTag: 'Siège {n}', closeLabel: 'Fermer', toastAssistOff: 'L’aide est désactivée dans Mode.'
     }),
     de: patchLang({
       appTitle: 'Teen Patti Klassik', modeSolo: 'Solo vs. KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
@@ -1893,7 +1968,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Nach Updates suchen & installieren', updates: 'Installierte Apps werden manuell aktualisiert: Nach Updates suchen & installieren.',
       browserUpdates: 'Im Browser wird online automatisch nach Updates gesucht.', download: 'Offline-HTML speichern',
       downloadHelp: 'Speichert eine eigenständige HTML-Datei für Offline-Nutzung.', fixedVersion: 'Diese HTML-Datei bleibt auf fester Version und aktualisiert sich nicht.',
-      feedbackLink: 'Problem melden / Vorschlag / Idee', moreApps: 'Weitere Apps von TaiOne ↗'
+      feedbackLink: 'Problem melden / Vorschlag / Idee', moreApps: 'Weitere Apps von TaiOne ↗',
+      seatSelf: 'Platz {n} (Du)', seatTag: 'Platz {n}', closeLabel: 'Schließen', toastAssistOff: 'Die Hilfe ist im Modus deaktiviert.'
     }),
     it: patchLang({
       appTitle: 'Teen Patti Classico', modeSolo: 'Solo vs IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P Online',
@@ -1904,7 +1980,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Controlla e installa aggiornamenti', updates: 'Aggiornamento manuale: tocca Controlla e installa aggiornamenti.',
       browserUpdates: 'Nel browser gli aggiornamenti vengono controllati online.', download: 'Scarica HTML offline',
       downloadHelp: 'Salva una singola pagina HTML funzionante anche offline.', fixedVersion: 'Questo file HTML mantiene una versione fissa senza auto-aggiornamento.',
-      feedbackLink: 'Segnala problema / suggerimento / idea', moreApps: 'Esplora altre app di TaiOne ↗'
+      feedbackLink: 'Segnala problema / suggerimento / idea', moreApps: 'Esplora altre app di TaiOne ↗',
+      seatSelf: 'Posto {n} (Tu)', seatTag: 'Posto {n}', closeLabel: 'Chiudi', toastAssistOff: 'L’assistenza è disattivata in Modo.'
     }),
     ru: patchLang({
       appTitle: 'Тин Патти Классик', modeSolo: 'Против ИИ', modeLocal: 'На одном устр.', modeP2P: 'Онлайн P2P',
@@ -1915,7 +1992,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Проверить и установить обновления', updates: 'Обновление вручную: нажмите Проверить и установить обновления.',
       browserUpdates: 'Браузер автоматически проверяет обновления онлайн.', download: 'Скачать офлайн HTML',
       downloadHelp: 'Сохраняет автономный HTML-файл для игры без интернета.', fixedVersion: 'Этот автономный HTML фиксированной версии не обновляется сам.',
-      feedbackLink: 'Сообщить об ошибке / идея', moreApps: 'Другие приложения TaiOne ↗'
+      feedbackLink: 'Сообщить об ошибке / идея', moreApps: 'Другие приложения TaiOne ↗',
+      seatSelf: 'Место {n} (вы)', seatTag: 'Место {n}', closeLabel: 'Закрыть', toastAssistOff: 'Подсказки отключены в режиме.'
     }),
     tr: patchLang({
       appTitle: 'Teen Patti Klasik', modeSolo: 'YZ’ye Karşı', modeLocal: 'Sıralı Oyun', modeP2P: 'Çevrimiçi P2P',
@@ -1926,7 +2004,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Güncellemeleri denetle ve yükle', updates: 'Manuel güncelleme için Güncellemeleri denetle ve yükle düğmesine basın.',
       browserUpdates: 'Tarayıcı çevrimiçiyken güncellemeleri otomatik kontrol eder.', download: 'Çevrimdışı HTML indir',
       downloadHelp: 'Çevrimdışı çalışan tek dosyalık HTML sürümünü kaydeder.', fixedVersion: 'Bu HTML dosyası sabit sürümde kalır ve otomatik güncellenmez.',
-      feedbackLink: 'Sorun bildir / öneri / fikir', moreApps: 'TaiOne’un diğer uygulamaları ↗'
+      feedbackLink: 'Sorun bildir / öneri / fikir', moreApps: 'TaiOne’un diğer uygulamaları ↗',
+      seatSelf: 'Koltuk {n} (Sen)', seatTag: 'Koltuk {n}', closeLabel: 'Kapat', toastAssistOff: 'Mod ayarlarında yardım kapalı.'
     }),
     ar: patchLang({
       appTitle: 'تين باتي الكلاسيكية', modeSolo: 'ضد الذكاء', modeLocal: 'لعب مشترك', modeP2P: 'لعب عبر الإنترنت',
@@ -1937,7 +2016,8 @@ const RELEASE = 'v002';
       checkUpdate: 'التحقق من التحديثات وتثبيتها', updates: 'التحديث يدوي: اضغط التحقق من التحديثات وتثبيتها.',
       browserUpdates: 'يتحقق المتصفح تلقائياً من التحديثات عند الاتصال.', download: 'تنزيل HTML بدون إنترنت',
       downloadHelp: 'يحفظ ملف HTML مستقل يعمل دون اتصال.', fixedVersion: 'هذا الملف HTML ثابت الإصدار ولا يتحدث تلقائياً.',
-      feedbackLink: 'الإبلاغ عن مشكلة / اقتراح', moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗'
+      feedbackLink: 'الإبلاغ عن مشكلة / اقتراح', moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗',
+      seatSelf: 'مقعد {n} (أنت)', seatTag: 'مقعد {n}', closeLabel: 'إغلاق', toastAssistOff: 'المساعدة متوقفة في إعدادات الوضع.'
     }),
     hi: patchLang({
       appTitle: 'तीन पत्ती क्लासिक', modeSolo: 'AI बनाम अकेले', modeLocal: 'पास एंड प्ले', modeP2P: 'ऑनलाइन P2P',
@@ -1949,7 +2029,8 @@ const RELEASE = 'v002';
       browserUpdates: 'ऑनलाइन होने पर ब्राउज़र अपने आप अपडेट जांचता है।', download: 'ऑफ़लाइन HTML डाउनलोड करें',
       downloadHelp: 'एकल HTML फ़ाइल सहेजता है जो ऑफ़लाइन काम करती है।', fixedVersion: 'यह HTML फ़ाइल स्थिर संस्करण पर रहती है और ऑटो-अपडेट नहीं होती।',
       feedbackLink: 'समस्या / सुझाव बताएं', moreApps: 'TaiOne के अन्य ऐप देखें ↗',
-      cat_trail: 'ट्रेल (तीन एक जैसे)', cat_pureSequence: 'प्योर सीक्वेंस', cat_sequence: 'सीक्वेंस', cat_color: 'कलर (रंग)', cat_pair: 'पेयर (जोड़ी)', cat_highCard: 'हाई कार्ड'
+      cat_trail: 'ट्रेल (तीन एक जैसे)', cat_pureSequence: 'प्योर सीक्वेंस', cat_sequence: 'सीक्वेंस', cat_color: 'कलर (रंग)', cat_pair: 'पेयर (जोड़ी)', cat_highCard: 'हाई कार्ड',
+      seatSelf: 'सीट {n} (आप)', seatTag: 'सीट {n}', closeLabel: 'बंद करें', toastAssistOff: 'मोड सेटिंग में सहायता बंद है।'
     }),
     bn: patchLang({
       appTitle: 'তিন পাত্তি ক্লাসিক', modeSolo: 'AI বনাম একক', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন P2P',
@@ -1960,7 +2041,8 @@ const RELEASE = 'v002';
       checkUpdate: 'আপডেট যাচাই ও ইনস্টল করুন', updates: 'ইনস্টল করা অ্যাপে ম্যানুয়াল আপডেট: আপডেট যাচাই ও ইনস্টল করুন।',
       browserUpdates: 'অনলাইনে ব্রাউজার স্বয়ংক্রিয়ভাবে আপডেট যাচাই করে।', download: 'অফলাইন HTML ডাউনলোড',
       downloadHelp: 'অফলাইনে চলবে এমন একক HTML ফাইল সংরক্ষণ করে।', fixedVersion: 'এই HTML ফাইলটি নির্দিষ্ট সংস্করণে থাকে, নিজে আপডেট হয় না।',
-      feedbackLink: 'সমস্যা / পরামর্শ জানান', moreApps: 'TaiOne এর অন্যান্য অ্যাপ দেখুন ↗'
+      feedbackLink: 'সমস্যা / পরামর্শ জানান', moreApps: 'TaiOne এর অন্যান্য অ্যাপ দেখুন ↗',
+      seatSelf: 'আসন {n} (আপনি)', seatTag: 'আসন {n}', closeLabel: 'বন্ধ', toastAssistOff: 'মোড সেটিংসে সহায়তা বন্ধ আছে।'
     }),
     id: patchLang({
       appTitle: 'Teen Patti Klasik', modeSolo: 'Solo vs AI', modeLocal: 'Main Bergilir', modeP2P: 'P2P Daring',
@@ -1971,7 +2053,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Periksa dan pasang pembaruan', updates: 'Pembaruan manual: ketuk Periksa dan pasang pembaruan.',
       browserUpdates: 'Peramban memeriksa pembaruan otomatis saat daring.', download: 'Unduh HTML luring',
       downloadHelp: 'Menyimpan satu berkas HTML mandiri untuk bermain luring.', fixedVersion: 'Berkas HTML ini tetap pada versi tetap dan tidak otomatis diperbarui.',
-      feedbackLink: 'Laporkan masalah / saran', moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗'
+      feedbackLink: 'Laporkan masalah / saran', moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗',
+      seatSelf: 'Kursi {n} (Anda)', seatTag: 'Kursi {n}', closeLabel: 'Tutup', toastAssistOff: 'Bantuan dinonaktifkan di Mode.'
     }),
     vi: patchLang({
       appTitle: 'Teen Patti Cổ Điển', modeSolo: 'Đấu với AI', modeLocal: 'Chơi chung máy', modeP2P: 'P2P trực tuyến',
@@ -1982,7 +2065,8 @@ const RELEASE = 'v002';
       checkUpdate: 'Kiểm tra và cài bản cập nhật', updates: 'Ứng dụng cài đặt cập nhật thủ công: nhấn Kiểm tra và cài bản cập nhật.',
       browserUpdates: 'Trình duyệt tự kiểm tra bản cập nhật khi có mạng.', download: 'Tải HTML ngoại tuyến',
       downloadHelp: 'Lưu một tệp HTML độc lập hoạt động ngoại tuyến.', fixedVersion: 'Tệp HTML này cố định phiên bản và không tự cập nhật.',
-      feedbackLink: 'Báo lỗi / góp ý / ý tưởng', moreApps: 'Xem các ứng dụng khác của TaiOne ↗'
+      feedbackLink: 'Báo lỗi / góp ý / ý tưởng', moreApps: 'Xem các ứng dụng khác của TaiOne ↗',
+      seatSelf: 'Ghế {n} (Bạn)', seatTag: 'Ghế {n}', closeLabel: 'Đóng', toastAssistOff: 'Trợ lý đang tắt trong Chế độ.'
     }),
     th: patchLang({
       appTitle: 'ทีนปัตติ คลาสสิก', modeSolo: 'เล่นกับ AI', modeLocal: 'ผลัดกันเล่น', modeP2P: 'P2P ออนไลน์',
@@ -1993,7 +2077,8 @@ const RELEASE = 'v002';
       checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต', updates: 'แอปที่ติดตั้งจะอัปเดตด้วยตนเอง กด ตรวจสอบและติดตั้งอัปเดต',
       browserUpdates: 'เบราว์เซอร์จะตรวจสอบอัปเดตอัตโนมัติเมื่อออนไลน์', download: 'ดาวน์โหลด HTML ออฟไลน์',
       downloadHelp: 'บันทึกไฟล์ HTML เดี่ยวที่เล่นแบบออฟไลน์ได้', fixedVersion: 'ไฟล์ HTML นี้คงเวอร์ชันเดิมและไม่อัปเดตอัตโนมัติ',
-      feedbackLink: 'แจ้งปัญหา / ข้อเสนอแนะ', moreApps: 'ดูแอปอื่นของ TaiOne ↗'
+      feedbackLink: 'แจ้งปัญหา / ข้อเสนอแนะ', moreApps: 'ดูแอปอื่นของ TaiOne ↗',
+      seatSelf: 'ที่นั่ง {n} (คุณ)', seatTag: 'ที่นั่ง {n}', closeLabel: 'ปิด', toastAssistOff: 'ปิดการช่วยวิเคราะห์ในโหมดอยู่'
     })
   };
 
@@ -5160,6 +5245,11 @@ const RELEASE = 'v002';
     const verEl = $('version');
     if (verEl) verEl.textContent = RELEASE + ' by TaiOne';
 
+    const closeTxt = t.closeLabel || 'Close';
+    for (const cBtn of document.querySelectorAll('.dialog-close, #resultCloseBtn')) {
+      cBtn.setAttribute('aria-label', closeTxt);
+    }
+
     const fb = $('feedbackLink');
     if (fb) {
       fb.setAttribute('href', `https://peterkuo.github.io/webApps/feedback/?app=teen-patti&v=${encodeURIComponent(RELEASE)}&lang=${encodeURIComponent(lang)}`);
@@ -5236,7 +5326,7 @@ const RELEASE = 'v002';
     clearTimeout(sideshowRevealTimer);
     sideshowReveal = {
       oppSeat,
-      oppName: state.players[oppSeat]?.name || `P${oppSeat + 1}`,
+      oppName: formatSeatLabel(oppSeat, heroSeat),
       oppCards: oppCards.slice(),
       heroWon: entry.loser !== heroSeat,
       tied: Boolean(entry.tied)
@@ -5272,12 +5362,28 @@ const RELEASE = 'v002';
     return seatConfigs.filter(s => !s.isAI).length;
   }
 
-  function canUseEvalForSeat(seat) {
-    if (!evalEnabled) return false;
+  function isEvalPolicyAllowed(seat) {
+    if (isSpectator) return false;
     if (playMode === 'solo' || currentPuzzle) return true;
     if (assistPolicy === 'all') return true;
     if (assistPolicy === 'seat0' && seat === 0) return true;
     return false;
+  }
+
+  function canUseEvalForSeat(seat) {
+    return evalEnabled && isEvalPolicyAllowed(seat);
+  }
+
+  function formatSeatLabel(seatIdx, heroSeat) {
+    const p = state && Number.isInteger(seatIdx) ? state.players[seatIdx] : null;
+    if (heroSeat >= 0 && seatIdx === heroSeat) {
+      return (t.seatSelf || 'Seat {n} (You)').replace('{n}', String(seatIdx + 1));
+    }
+    const base = (t.seatTag || 'Seat {n}').replace('{n}', String(seatIdx + 1));
+    if (p && p.name && !/^(?:You|P\d+|AI \d+)$/.test(p.name)) {
+      return `${base} · ${p.name}`;
+    }
+    return base;
   }
 
   function startNewHand(opts) {
@@ -5526,7 +5632,7 @@ const RELEASE = 'v002';
       if (undoStack.length === 0) return;
     }
     if (playMode === 'local' && seatCountHuman() >= 2) {
-      pendingUndoReq = { fromName: state.players[viewingSeat]?.name || 'P' };
+      pendingUndoReq = { fromName: formatSeatLabel(viewingSeat, -1) };
       $('undoReqDesc').textContent = t.undoRequestDesc.replace('{name}', pendingUndoReq.fromName);
       $('undoReqDialog').showModal();
       return;
@@ -5603,7 +5709,7 @@ const RELEASE = 'v002';
       top.className = 'seat-top-line';
       const name = document.createElement('span');
       name.className = 'seat-name';
-      name.textContent = p.name;
+      name.textContent = formatSeatLabel(p.seat, heroSeat);
       top.append(name);
       if (state.dealer === p.seat) {
         const dp = document.createElement('span');
@@ -5618,6 +5724,12 @@ const RELEASE = 'v002';
 
       const meta = document.createElement('div');
       meta.className = 'seat-meta-line';
+      if (p.isAI) {
+        const aiTag = document.createElement('span');
+        aiTag.className = 'seat-act';
+        aiTag.textContent = 'AI';
+        meta.append(aiTag);
+      }
       const stk = document.createElement('span');
       stk.className = 'seat-stack';
       stk.textContent = String(p.stack);
@@ -5671,7 +5783,7 @@ const RELEASE = 'v002';
     // Guard: sync anti-peek curtain AND hide tracker hero marks before ANY early return!
     if (curtain) curtain.hidden = !curtainPending;
     if (curtainPending && state && state.players[heroSeat]) {
-      $('curtainDesc').textContent = t.passDesc.replace('{name}', state.players[heroSeat].name);
+      $('curtainDesc').textContent = t.passDesc.replace('{name}', formatSeatLabel(heroSeat, -1));
       if (heroBox) heroBox.replaceChildren();
       if (seeBtn) seeBtn.hidden = true;
       renderTracker(heroSeat, true);
@@ -5725,7 +5837,8 @@ const RELEASE = 'v002';
 
     const selfInfo = $('selfInfo');
     if (selfInfo) {
-      selfInfo.innerHTML = `${escapeHtml(hero.name)} · <strong>${hero.stack}</strong>`;
+      const dealerHtml = state.dealer === heroSeat ? '<span class="d-pill">D</span>' : '';
+      selfInfo.innerHTML = `<span>${escapeHtml(formatSeatLabel(heroSeat, heroSeat))}</span>${dealerHtml} · <strong>${hero.stack}</strong>`;
     }
     const rebuyBtn = $('rebuyBtn');
     if (rebuyBtn) rebuyBtn.hidden = !(state.ended && hero.stack < state.rules.bootAmt && !isSpectator);
@@ -5801,7 +5914,7 @@ const RELEASE = 'v002';
       if (leg.sideshowTargets.length >= 2) {
         sideshowBtn.textContent = `${t.sideshowBtn} (${leg.callAmt}) ▾`;
       } else {
-        const tgtName = state.players[leg.sideshowTarget]?.name || '';
+        const tgtName = leg.sideshowTarget >= 0 ? formatSeatLabel(leg.sideshowTarget, heroSeat) : '';
         sideshowBtn.textContent = tgtName
           ? `${t.sideshowBtn} ${tgtName} (${leg.callAmt})`
           : `${t.sideshowBtn} (${leg.callAmt})`;
@@ -5823,7 +5936,7 @@ const RELEASE = 'v002';
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'mini-btn';
-          btn.textContent = state.players[tSeat]?.name || `P${tSeat + 1}`;
+          btn.textContent = formatSeatLabel(tSeat, heroSeat);
           btn.onclick = () => performAction(heroSeat, 'sideshow', { targetSeat: tSeat });
           ssTargetRow.append(btn);
         }
@@ -5862,8 +5975,8 @@ const RELEASE = 'v002';
     const ssBanner = $('sideshowBanner');
     if (ssBanner) {
       if (state.pendingSideshow) {
-        const fromN = state.players[state.pendingSideshow.from]?.name || 'P';
-        const tgtN = state.players[state.pendingSideshow.target]?.name || 'P';
+        const fromN = formatSeatLabel(state.pendingSideshow.from, heroSeat);
+        const tgtN = formatSeatLabel(state.pendingSideshow.target, heroSeat);
         ssBanner.className = 'sideshow-banner';
         ssBanner.textContent = state.pendingSideshow.target === heroSeat
           ? `${fromN} ${t.sideshowIncoming}`
@@ -5893,7 +6006,7 @@ const RELEASE = 'v002';
         if (leg.mustSee) banner.textContent = t.mustSeeNotice;
         else {
           const curP = state.players[state.turn];
-          banner.textContent = `${curP.name} (${curP.seen ? t.seenBadge : t.blindBadge})`;
+          banner.textContent = `${formatSeatLabel(curP.seat, heroSeat)} (${curP.seen ? t.seenBadge : t.blindBadge})`;
         }
       } else {
         banner.textContent = '';
@@ -5912,7 +6025,7 @@ const RELEASE = 'v002';
     }
   }
 
-  function renderScoreboard() {
+  function renderScoreboard(heroSeat) {
     const grid = $('scoreboardGrid');
     const note = $('scoreScopeNote');
     if (!grid || !state) return;
@@ -5937,7 +6050,10 @@ const RELEASE = 'v002';
       cell.append(n, v);
       grid.append(cell);
     }
-    if (note) note.textContent = isSolo ? t.scoreScopeSolo : t.scoreScopeMulti;
+    if (note) {
+      const scopeTxt = isSolo ? t.scoreScopeSolo : t.scoreScopeMulti;
+      note.textContent = heroSeat >= 0 ? `${scopeTxt} · ${formatSeatLabel(heroSeat, heroSeat)}` : scopeTxt;
+    }
   }
 
   function renderTracker(heroSeat, hideHero) {
@@ -5988,16 +6104,18 @@ const RELEASE = 'v002';
     }
   }
 
-  function renderLog() {
+  function renderLog(heroSeat) {
     const ol = $('actionLog');
     if (!ol || !state) return;
     ol.replaceChildren();
     for (const a of state.actions) {
       const li = document.createElement('li');
-      const pName = state.players[a.seat]?.name || `P${a.seat + 1}`;
+      const pName = formatSeatLabel(a.seat, heroSeat);
+      const tgtName = Number.isInteger(a.target) && a.target >= 0 ? formatSeatLabel(a.target, heroSeat) : '';
+      const loserName = Number.isInteger(a.loser) && a.loser >= 0 ? formatSeatLabel(a.loser, heroSeat) : '';
       if (a.action === 'see') li.textContent = `${pName}: ${t.seeCardsBtn}`;
-      else if (a.action === 'sideshow') li.textContent = `${pName} → ${state.players[a.target]?.name || ''}: ${t.sideshowBtn} (${a.amount})${a.loser >= 0 ? ` · out: ${state.players[a.loser]?.name}` : ''}`;
-      else if (a.action === 'sideshow_accept') li.textContent = `${pName}: ${t.accept} · out: ${state.players[a.loser]?.name}`;
+      else if (a.action === 'sideshow') li.textContent = `${pName} → ${tgtName}: ${t.sideshowBtn} (${a.amount})${loserName ? ` · out: ${loserName}` : ''}`;
+      else if (a.action === 'sideshow_accept') li.textContent = `${pName}: ${t.accept}${loserName ? ` · out: ${loserName}` : ''}`;
       else if (a.action === 'sideshow_decline') li.textContent = `${pName}: ${t.decline}`;
       else li.textContent = `${pName}: ${a.action.toUpperCase()}${a.amount ? ' ' + a.amount : ''} → pot ${a.potAfter}`;
       ol.append(li);
@@ -6013,7 +6131,8 @@ const RELEASE = 'v002';
 
     const allowed = canUseEvalForSeat(heroSeat) && !curtainPending && !isSpectator;
     pill.textContent = allowed ? t.evalOn : t.evalOff;
-    pill.className = 'status-pill' + (allowed ? ' on' : '');
+    pill.className = 'status-pill eval-status-btn' + (allowed ? ' on' : '');
+    pill.setAttribute('aria-pressed', allowed ? 'true' : 'false');
 
     if (!allowed || !state || state.ended || heroSeat < 0) {
       if (mobBar) mobBar.hidden = true;
@@ -6095,7 +6214,7 @@ const RELEASE = 'v002';
     }
   }
 
-  function renderResult() {
+  function renderResult(heroSeat) {
     const ov = $('handResult');
     if (!ov || !state) return;
     if (!state.ended || resultDismissed) {
@@ -6133,7 +6252,7 @@ const RELEASE = 'v002';
       const ev = (p.revealed && p.cards.length === 3) ? Core.evalHand(p.cards, state.rules) : null;
       const top = document.createElement('div');
       top.className = 'win-top';
-      top.innerHTML = `<span>${escapeHtml(p.name)}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? escapeHtml(t.killedBy235Tag) : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
+      top.innerHTML = `<span>${escapeHtml(formatSeatLabel(p.seat, heroSeat))}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? escapeHtml(t.killedBy235Tag) : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
       row.append(top);
       if (p.revealed && p.cards.length === 3) {
         const cr = document.createElement('div');
@@ -6154,11 +6273,11 @@ const RELEASE = 'v002';
     renderSeats(hs >= 0 ? hs : 0);
     renderHand(hs >= 0 ? hs : 0);
     renderActionButtons(hs);
-    renderScoreboard();
+    renderScoreboard(hs);
     if (!curtainPending) renderTracker(hs, false);
-    renderLog();
+    renderLog(hs);
     renderEval(hs);
-    renderResult();
+    renderResult(hs);
   }
 
   function escapeHtml(s) {
@@ -6291,7 +6410,7 @@ const RELEASE = 'v002';
       const row = document.createElement('div');
       row.className = 'seat-cfg-row';
       const lbl = document.createElement('span');
-      lbl.textContent = `#${i + 1}`;
+      lbl.textContent = (t.seatTag || 'Seat {n}').replace('{n}', String(i + 1));
       const sel = document.createElement('select');
       const hOpt = document.createElement('option');
       hOpt.value = 'human'; hOpt.textContent = t.seatHuman;
@@ -6508,6 +6627,11 @@ const RELEASE = 'v002';
     $('redoBtn').onclick = handleForward;
 
     const toggleEval = () => {
+      const hs = activeHumanSeat();
+      if (!isEvalPolicyAllowed(hs)) {
+        showToast(t.toastAssistOff || 'Computer assist is off.');
+        return;
+      }
       evalEnabled = !evalEnabled;
       if (evalEnabled) {
         if (window.innerWidth <= 959) switchTab('eval');
@@ -6516,6 +6640,7 @@ const RELEASE = 'v002';
       renderAll();
     };
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mPuzzleBtn').onclick = () => { renderPuzzleList(); $('puzzleDialog').showModal(); };
 
     const newHandAction = () => {
@@ -6527,7 +6652,9 @@ const RELEASE = 'v002';
     $('mNewBtn').onclick = newHandAction;
     $('resultNextBtn').onclick = newHandAction;
 
-    $('resultReplayBtn').onclick = () => { resultDismissed = true; renderAll(); };
+    const dismissResult = () => { resultDismissed = true; renderAll(); };
+    $('resultReplayBtn').onclick = dismissResult;
+    $('resultCloseBtn').onclick = dismissResult;
     $('showResultBtn').onclick = () => { resultDismissed = false; renderAll(); };
     $('resultShareBtn').onclick = openShareDialog;
     $('shareBtn').onclick = openShareDialog;
@@ -6742,6 +6869,11 @@ const RELEASE = 'v002';
     document.addEventListener('keydown', ev => {
       if (document.querySelector('dialog[open]') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (ev.key === 'Escape' && state?.ended && !resultDismissed) {
+        resultDismissed = true;
+        renderAll();
+        return;
+      }
       if (ev.key === '?') {
         $('help').click();
         return;

@@ -263,6 +263,10 @@
     act_sideshow_declined: 'DECLINED',
     seatHuman: 'Human',
     seatAiLevel: 'AI Lv.{n}',
+    seatSelf: 'Seat {n} (You)',
+    seatTag: 'Seat {n}',
+    closeLabel: 'Close',
+    toastAssistOff: 'Computer assist is off in Mode settings.',
     playPuzzle: 'Play',
     retryPuzzle: 'Retry',
     killedBy235Tag: ' (killed by 235)',
@@ -510,6 +514,10 @@
     act_sideshow_declined: '拒比牌',
     seatHuman: '真人玩家',
     seatAiLevel: '電腦 Lv.{n}',
+    seatSelf: '{n} 號座（你）',
+    seatTag: '{n} 號座',
+    closeLabel: '關閉',
+    toastAssistOff: '目前模式設定已關閉電腦輔助評估。',
     playPuzzle: '開始挑戰',
     retryPuzzle: '重試本題',
     killedBy235Tag: '（被 2-3-5 吃掉）',
@@ -718,6 +726,10 @@
     act_sideshow_declined: '拒比牌',
     seatHuman: '真人玩家',
     seatAiLevel: '电脑 Lv.{n}',
+    seatSelf: '{n} 号座（你）',
+    seatTag: '{n} 号座',
+    closeLabel: '关闭',
+    toastAssistOff: '当前模式设置已关闭电脑辅助评估。',
     playPuzzle: '开始挑战',
     retryPuzzle: '重试本题',
     killedBy235Tag: '（被 2-3-5 吃掉）',
@@ -759,7 +771,8 @@
       browserUpdates: 'オンライン時は自動で更新を確認します。', download: 'オフライン HTML を保存',
       downloadHelp: 'オフラインで動く単一 HTML ファイルを保存します。', fixedVersion: 'この単一 HTML はバージョン固定で、自動更新されません。',
       feedbackLink: '不具合報告・ご要望・アイデア', moreApps: 'TaiOne の他のアプリを見る ↗',
-      cat_trail: 'トレイル（スリーカード）', cat_pureSequence: 'ピュアシーケンス', cat_sequence: 'シーケンス', cat_color: 'カラー（フラッシュ）', cat_pair: 'ペア', cat_highCard: 'ハイカード'
+      cat_trail: 'トレイル（スリーカード）', cat_pureSequence: 'ピュアシーケンス', cat_sequence: 'シーケンス', cat_color: 'カラー（フラッシュ）', cat_pair: 'ペア', cat_highCard: 'ハイカード',
+      seatSelf: '{n}番席（あなた）', seatTag: '{n}番席', closeLabel: '閉じる', toastAssistOff: 'モード設定でコンピュータ補助がオフになっています。'
     }),
     ko: patchLang({
       appTitle: '틴파티 3장 포커', modeSolo: 'AI 대전', modeLocal: '같은 기기', modeP2P: '온라인 P2P',
@@ -770,7 +783,8 @@
       checkUpdate: '업데이트 확인 및 설치', updates: '설치된 앱은 수동 업데이트입니다. 업데이트 확인 및 설치를 누르세요.',
       browserUpdates: '온라인 시 자동으로 업데이트를 확인합니다.', download: '오프라인 HTML 저장',
       downloadHelp: '오프라인에서 작동하는 단일 HTML 파일을 저장합니다.', fixedVersion: '이 단일 HTML 파일은 버전이 고정되어 자동 업데이트되지 않습니다.',
-      feedbackLink: '문제 신고 / 제안 / 아이디어', moreApps: 'TaiOne의 다른 앱 보기 ↗'
+      feedbackLink: '문제 신고 / 제안 / 아이디어', moreApps: 'TaiOne의 다른 앱 보기 ↗',
+      seatSelf: '{n}번 좌석 (나)', seatTag: '{n}번 좌석', closeLabel: '닫기', toastAssistOff: '모드 설정에서 컴퓨터 보조가 꺼져 있습니다.'
     }),
     es: patchLang({
       appTitle: 'Teen Patti Clásico', modeSolo: 'Solo vs IA', modeLocal: 'Pasar y jugar', modeP2P: 'P2P en línea',
@@ -781,7 +795,8 @@
       checkUpdate: 'Buscar e instalar actualizaciones', updates: 'La app instalada se actualiza manualmente. Pulsa Buscar e instalar actualizaciones.',
       browserUpdates: 'El navegador busca actualizaciones automáticamente en línea.', download: 'Descargar HTML sin conexión',
       downloadHelp: 'Guarda un archivo HTML independiente para jugar sin conexión.', fixedVersion: 'Este archivo HTML mantiene una versión fija y no se actualiza solo.',
-      feedbackLink: 'Reportar problema / sugerencia / idea', moreApps: 'Explorar otras apps de TaiOne ↗'
+      feedbackLink: 'Reportar problema / sugerencia / idea', moreApps: 'Explorar otras apps de TaiOne ↗',
+      seatSelf: 'Asiento {n} (Tú)', seatTag: 'Asiento {n}', closeLabel: 'Cerrar', toastAssistOff: 'La asistencia está desactivada en Modo.'
     }),
     pt: patchLang({
       appTitle: 'Teen Patti Clássico', modeSolo: 'Solo vs IA', modeLocal: 'Passar e jogar', modeP2P: 'P2P Online',
@@ -792,7 +807,8 @@
       checkUpdate: 'Verificar e instalar atualizações', updates: 'Apps instalados atualizam manualmente. Toque em Verificar e instalar atualizações.',
       browserUpdates: 'O navegador verifica atualizações automaticamente quando online.', download: 'Baixar HTML offline',
       downloadHelp: 'Salva um arquivo HTML único que funciona offline.', fixedVersion: 'Este arquivo HTML permanece em versão fixa e não atualiza sozinho.',
-      feedbackLink: 'Relatar problema / sugestão / ideia', moreApps: 'Explorar outros apps de TaiOne ↗'
+      feedbackLink: 'Relatar problema / sugestão / ideia', moreApps: 'Explorar outros apps de TaiOne ↗',
+      seatSelf: 'Assento {n} (Você)', seatTag: 'Assento {n}', closeLabel: 'Fechar', toastAssistOff: 'A assistência está desativada em Modo.'
     }),
     fr: patchLang({
       appTitle: 'Teen Patti Classique', modeSolo: 'Solo vs IA', modeLocal: 'Passer & jouer', modeP2P: 'P2P en ligne',
@@ -803,7 +819,8 @@
       checkUpdate: 'Vérifier et installer les mises à jour', updates: 'Mise à jour manuelle. Touchez Vérifier et installer les mises à jour.',
       browserUpdates: 'Les visites en ligne vérifient automatiquement les mises à jour.', download: 'Télécharger HTML hors ligne',
       downloadHelp: 'Enregistre un fichier HTML autonome fonctionnant hors ligne.', fixedVersion: 'Ce fichier HTML reste à version fixe sans mise à jour automatique.',
-      feedbackLink: 'Signaler un bug / suggestion / idée', moreApps: 'Découvrir les autres apps de TaiOne ↗'
+      feedbackLink: 'Signaler un bug / suggestion / idée', moreApps: 'Découvrir les autres apps de TaiOne ↗',
+      seatSelf: 'Siège {n} (Vous)', seatTag: 'Siège {n}', closeLabel: 'Fermer', toastAssistOff: 'L’aide est désactivée dans Mode.'
     }),
     de: patchLang({
       appTitle: 'Teen Patti Klassik', modeSolo: 'Solo vs. KI', modeLocal: 'Weitergeben', modeP2P: 'Online-P2P',
@@ -814,7 +831,8 @@
       checkUpdate: 'Nach Updates suchen & installieren', updates: 'Installierte Apps werden manuell aktualisiert: Nach Updates suchen & installieren.',
       browserUpdates: 'Im Browser wird online automatisch nach Updates gesucht.', download: 'Offline-HTML speichern',
       downloadHelp: 'Speichert eine eigenständige HTML-Datei für Offline-Nutzung.', fixedVersion: 'Diese HTML-Datei bleibt auf fester Version und aktualisiert sich nicht.',
-      feedbackLink: 'Problem melden / Vorschlag / Idee', moreApps: 'Weitere Apps von TaiOne ↗'
+      feedbackLink: 'Problem melden / Vorschlag / Idee', moreApps: 'Weitere Apps von TaiOne ↗',
+      seatSelf: 'Platz {n} (Du)', seatTag: 'Platz {n}', closeLabel: 'Schließen', toastAssistOff: 'Die Hilfe ist im Modus deaktiviert.'
     }),
     it: patchLang({
       appTitle: 'Teen Patti Classico', modeSolo: 'Solo vs IA', modeLocal: 'Passa e gioca', modeP2P: 'P2P Online',
@@ -825,7 +843,8 @@
       checkUpdate: 'Controlla e installa aggiornamenti', updates: 'Aggiornamento manuale: tocca Controlla e installa aggiornamenti.',
       browserUpdates: 'Nel browser gli aggiornamenti vengono controllati online.', download: 'Scarica HTML offline',
       downloadHelp: 'Salva una singola pagina HTML funzionante anche offline.', fixedVersion: 'Questo file HTML mantiene una versione fissa senza auto-aggiornamento.',
-      feedbackLink: 'Segnala problema / suggerimento / idea', moreApps: 'Esplora altre app di TaiOne ↗'
+      feedbackLink: 'Segnala problema / suggerimento / idea', moreApps: 'Esplora altre app di TaiOne ↗',
+      seatSelf: 'Posto {n} (Tu)', seatTag: 'Posto {n}', closeLabel: 'Chiudi', toastAssistOff: 'L’assistenza è disattivata in Modo.'
     }),
     ru: patchLang({
       appTitle: 'Тин Патти Классик', modeSolo: 'Против ИИ', modeLocal: 'На одном устр.', modeP2P: 'Онлайн P2P',
@@ -836,7 +855,8 @@
       checkUpdate: 'Проверить и установить обновления', updates: 'Обновление вручную: нажмите Проверить и установить обновления.',
       browserUpdates: 'Браузер автоматически проверяет обновления онлайн.', download: 'Скачать офлайн HTML',
       downloadHelp: 'Сохраняет автономный HTML-файл для игры без интернета.', fixedVersion: 'Этот автономный HTML фиксированной версии не обновляется сам.',
-      feedbackLink: 'Сообщить об ошибке / идея', moreApps: 'Другие приложения TaiOne ↗'
+      feedbackLink: 'Сообщить об ошибке / идея', moreApps: 'Другие приложения TaiOne ↗',
+      seatSelf: 'Место {n} (вы)', seatTag: 'Место {n}', closeLabel: 'Закрыть', toastAssistOff: 'Подсказки отключены в режиме.'
     }),
     tr: patchLang({
       appTitle: 'Teen Patti Klasik', modeSolo: 'YZ’ye Karşı', modeLocal: 'Sıralı Oyun', modeP2P: 'Çevrimiçi P2P',
@@ -847,7 +867,8 @@
       checkUpdate: 'Güncellemeleri denetle ve yükle', updates: 'Manuel güncelleme için Güncellemeleri denetle ve yükle düğmesine basın.',
       browserUpdates: 'Tarayıcı çevrimiçiyken güncellemeleri otomatik kontrol eder.', download: 'Çevrimdışı HTML indir',
       downloadHelp: 'Çevrimdışı çalışan tek dosyalık HTML sürümünü kaydeder.', fixedVersion: 'Bu HTML dosyası sabit sürümde kalır ve otomatik güncellenmez.',
-      feedbackLink: 'Sorun bildir / öneri / fikir', moreApps: 'TaiOne’un diğer uygulamaları ↗'
+      feedbackLink: 'Sorun bildir / öneri / fikir', moreApps: 'TaiOne’un diğer uygulamaları ↗',
+      seatSelf: 'Koltuk {n} (Sen)', seatTag: 'Koltuk {n}', closeLabel: 'Kapat', toastAssistOff: 'Mod ayarlarında yardım kapalı.'
     }),
     ar: patchLang({
       appTitle: 'تين باتي الكلاسيكية', modeSolo: 'ضد الذكاء', modeLocal: 'لعب مشترك', modeP2P: 'لعب عبر الإنترنت',
@@ -858,7 +879,8 @@
       checkUpdate: 'التحقق من التحديثات وتثبيتها', updates: 'التحديث يدوي: اضغط التحقق من التحديثات وتثبيتها.',
       browserUpdates: 'يتحقق المتصفح تلقائياً من التحديثات عند الاتصال.', download: 'تنزيل HTML بدون إنترنت',
       downloadHelp: 'يحفظ ملف HTML مستقل يعمل دون اتصال.', fixedVersion: 'هذا الملف HTML ثابت الإصدار ولا يتحدث تلقائياً.',
-      feedbackLink: 'الإبلاغ عن مشكلة / اقتراح', moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗'
+      feedbackLink: 'الإبلاغ عن مشكلة / اقتراح', moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗',
+      seatSelf: 'مقعد {n} (أنت)', seatTag: 'مقعد {n}', closeLabel: 'إغلاق', toastAssistOff: 'المساعدة متوقفة في إعدادات الوضع.'
     }),
     hi: patchLang({
       appTitle: 'तीन पत्ती क्लासिक', modeSolo: 'AI बनाम अकेले', modeLocal: 'पास एंड प्ले', modeP2P: 'ऑनलाइन P2P',
@@ -870,7 +892,8 @@
       browserUpdates: 'ऑनलाइन होने पर ब्राउज़र अपने आप अपडेट जांचता है।', download: 'ऑफ़लाइन HTML डाउनलोड करें',
       downloadHelp: 'एकल HTML फ़ाइल सहेजता है जो ऑफ़लाइन काम करती है।', fixedVersion: 'यह HTML फ़ाइल स्थिर संस्करण पर रहती है और ऑटो-अपडेट नहीं होती।',
       feedbackLink: 'समस्या / सुझाव बताएं', moreApps: 'TaiOne के अन्य ऐप देखें ↗',
-      cat_trail: 'ट्रेल (तीन एक जैसे)', cat_pureSequence: 'प्योर सीक्वेंस', cat_sequence: 'सीक्वेंस', cat_color: 'कलर (रंग)', cat_pair: 'पेयर (जोड़ी)', cat_highCard: 'हाई कार्ड'
+      cat_trail: 'ट्रेल (तीन एक जैसे)', cat_pureSequence: 'प्योर सीक्वेंस', cat_sequence: 'सीक्वेंस', cat_color: 'कलर (रंग)', cat_pair: 'पेयर (जोड़ी)', cat_highCard: 'हाई कार्ड',
+      seatSelf: 'सीट {n} (आप)', seatTag: 'सीट {n}', closeLabel: 'बंद करें', toastAssistOff: 'मोड सेटिंग में सहायता बंद है।'
     }),
     bn: patchLang({
       appTitle: 'তিন পাত্তি ক্লাসিক', modeSolo: 'AI বনাম একক', modeLocal: 'পাস ও প্লে', modeP2P: 'অনলাইন P2P',
@@ -881,7 +904,8 @@
       checkUpdate: 'আপডেট যাচাই ও ইনস্টল করুন', updates: 'ইনস্টল করা অ্যাপে ম্যানুয়াল আপডেট: আপডেট যাচাই ও ইনস্টল করুন।',
       browserUpdates: 'অনলাইনে ব্রাউজার স্বয়ংক্রিয়ভাবে আপডেট যাচাই করে।', download: 'অফলাইন HTML ডাউনলোড',
       downloadHelp: 'অফলাইনে চলবে এমন একক HTML ফাইল সংরক্ষণ করে।', fixedVersion: 'এই HTML ফাইলটি নির্দিষ্ট সংস্করণে থাকে, নিজে আপডেট হয় না।',
-      feedbackLink: 'সমস্যা / পরামর্শ জানান', moreApps: 'TaiOne এর অন্যান্য অ্যাপ দেখুন ↗'
+      feedbackLink: 'সমস্যা / পরামর্শ জানান', moreApps: 'TaiOne এর অন্যান্য অ্যাপ দেখুন ↗',
+      seatSelf: 'আসন {n} (আপনি)', seatTag: 'আসন {n}', closeLabel: 'বন্ধ', toastAssistOff: 'মোড সেটিংসে সহায়তা বন্ধ আছে।'
     }),
     id: patchLang({
       appTitle: 'Teen Patti Klasik', modeSolo: 'Solo vs AI', modeLocal: 'Main Bergilir', modeP2P: 'P2P Daring',
@@ -892,7 +916,8 @@
       checkUpdate: 'Periksa dan pasang pembaruan', updates: 'Pembaruan manual: ketuk Periksa dan pasang pembaruan.',
       browserUpdates: 'Peramban memeriksa pembaruan otomatis saat daring.', download: 'Unduh HTML luring',
       downloadHelp: 'Menyimpan satu berkas HTML mandiri untuk bermain luring.', fixedVersion: 'Berkas HTML ini tetap pada versi tetap dan tidak otomatis diperbarui.',
-      feedbackLink: 'Laporkan masalah / saran', moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗'
+      feedbackLink: 'Laporkan masalah / saran', moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗',
+      seatSelf: 'Kursi {n} (Anda)', seatTag: 'Kursi {n}', closeLabel: 'Tutup', toastAssistOff: 'Bantuan dinonaktifkan di Mode.'
     }),
     vi: patchLang({
       appTitle: 'Teen Patti Cổ Điển', modeSolo: 'Đấu với AI', modeLocal: 'Chơi chung máy', modeP2P: 'P2P trực tuyến',
@@ -903,7 +928,8 @@
       checkUpdate: 'Kiểm tra và cài bản cập nhật', updates: 'Ứng dụng cài đặt cập nhật thủ công: nhấn Kiểm tra và cài bản cập nhật.',
       browserUpdates: 'Trình duyệt tự kiểm tra bản cập nhật khi có mạng.', download: 'Tải HTML ngoại tuyến',
       downloadHelp: 'Lưu một tệp HTML độc lập hoạt động ngoại tuyến.', fixedVersion: 'Tệp HTML này cố định phiên bản và không tự cập nhật.',
-      feedbackLink: 'Báo lỗi / góp ý / ý tưởng', moreApps: 'Xem các ứng dụng khác của TaiOne ↗'
+      feedbackLink: 'Báo lỗi / góp ý / ý tưởng', moreApps: 'Xem các ứng dụng khác của TaiOne ↗',
+      seatSelf: 'Ghế {n} (Bạn)', seatTag: 'Ghế {n}', closeLabel: 'Đóng', toastAssistOff: 'Trợ lý đang tắt trong Chế độ.'
     }),
     th: patchLang({
       appTitle: 'ทีนปัตติ คลาสสิก', modeSolo: 'เล่นกับ AI', modeLocal: 'ผลัดกันเล่น', modeP2P: 'P2P ออนไลน์',
@@ -914,7 +940,8 @@
       checkUpdate: 'ตรวจสอบและติดตั้งอัปเดต', updates: 'แอปที่ติดตั้งจะอัปเดตด้วยตนเอง กด ตรวจสอบและติดตั้งอัปเดต',
       browserUpdates: 'เบราว์เซอร์จะตรวจสอบอัปเดตอัตโนมัติเมื่อออนไลน์', download: 'ดาวน์โหลด HTML ออฟไลน์',
       downloadHelp: 'บันทึกไฟล์ HTML เดี่ยวที่เล่นแบบออฟไลน์ได้', fixedVersion: 'ไฟล์ HTML นี้คงเวอร์ชันเดิมและไม่อัปเดตอัตโนมัติ',
-      feedbackLink: 'แจ้งปัญหา / ข้อเสนอแนะ', moreApps: 'ดูแอปอื่นของ TaiOne ↗'
+      feedbackLink: 'แจ้งปัญหา / ข้อเสนอแนะ', moreApps: 'ดูแอปอื่นของ TaiOne ↗',
+      seatSelf: 'ที่นั่ง {n} (คุณ)', seatTag: 'ที่นั่ง {n}', closeLabel: 'ปิด', toastAssistOff: 'ปิดการช่วยวิเคราะห์ในโหมดอยู่'
     })
   };
 
