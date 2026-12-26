@@ -272,6 +272,12 @@
       return { action: 'raise', reason: 'value_raise' };
     }
 
+    // Balanced low-frequency bluff raise heads-up against passive lines (never with showdown value)
+    if (leg.canRaise && activeCount === 2 && !facingRaise && pRaw < 0.22 &&
+        vs.currentStake <= vs.rules.bootAmt * 2 && pot >= callAmt * 2.5 && rng() < 0.12) {
+      return { action: 'raise', reason: 'balanced_bluff' };
+    }
+
     if (is235Killer && facingRaise && pot >= callAmt * 4 && leg.canCall) {
       return { action: 'call', reason: '235_spec_call' };
     }

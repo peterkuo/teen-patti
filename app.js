@@ -96,6 +96,12 @@
   let resultDismissed = false;
   let recordedHandNo = -1;
   let currentPuzzle = null;
+  let sideshowReveal = null;
+  let sideshowRevealTimer = null;
+  let sideshowTargetPickerOpen = false;
+  let lastSideshowCount = 0;
+  let resetScoreArmed = false;
+  let resetScoreTimer = null;
 
   // P2P & Mental Poker session state
   let net = null;
@@ -269,11 +275,41 @@
     };
   }
 
+  function clearSideshowReveal() {
+    clearTimeout(sideshowRevealTimer);
+    sideshowRevealTimer = null;
+    sideshowReveal = null;
+    sideshowTargetPickerOpen = false;
+  }
+
+  function checkSideshowReveal(heroSeat) {
+    if (!state || !Array.isArray(state.sideshowHistory)) return;
+    if (state.sideshowHistory.length <= lastSideshowCount) return;
+    const entry = state.sideshowHistory[state.sideshowHistory.length - 1];
+    lastSideshowCount = state.sideshowHistory.length;
+    if (!entry || entry.declined || state.ended || heroSeat < 0) return;
+    if (entry.from !== heroSeat && entry.target !== heroSeat) return;
+    const oppSeat = entry.from === heroSeat ? entry.target : entry.from;
+    const oppCards = oppSeat === entry.from ? entry.cardsFrom : entry.cardsTarget;
+    if (!Array.isArray(oppCards) || oppCards.length !== 3) return;
+    clearTimeout(sideshowRevealTimer);
+    sideshowReveal = {
+      oppSeat,
+      oppName: state.players[oppSeat]?.name || `P${oppSeat + 1}`,
+      oppCards: oppCards.slice(),
+      heroWon: entry.loser !== heroSeat,
+      tied: Boolean(entry.tied)
+    };
+    sideshowRevealTimer = setTimeout(() => {
+      sideshowReveal = null;
+      sideshowRevealTimer = null;
+      renderAll();
+    }, 3800);
+  }
+
   function applyFeltAndColor() {
     document.documentElement.dataset.felt = prefs.felt;
-    if ($('feltSelect')) $('feltSelect').value = prefs.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt;
-    if ($('fourColorToggle')) $('fourColorToggle').checked = prefs.fourColor;
     if ($('helpFourColor')) $('helpFourColor').checked = prefs.fourColor;
     renderAll();
   }
@@ -311,7 +347,10 @@
     undoStack = [];
     redoStack = [];
     sealedClientHand = null;
+    clearSideshowReveal();
+    lastSideshowCount = 0;
 
+    if (o.resetStacks) dealer = 0;
     const rules = Core.normalizeRules(o.rules || prefs.rules);
     prefs.rules = rules;
     prefs.playerCount = rules.playerCount;
@@ -446,6 +485,7 @@
     }
 
     const prevSnap = Core.cloneState(state);
+    sideshowTargetPickerOpen = false;
     try {
       state = Core.applyAction(state, seat, action, reqOpts);
     } catch (err) {
@@ -463,10 +503,15 @@
       else showToast(t.toastPuzzleTry);
     }
 
-    if (state.ended) onHandEnded();
-    else if (playMode === 'local' && seatCountHuman() >= 2 && state.turn >= 0 && !state.players[state.turn].isAI && state.turn !== viewingSeat) {
-      viewingSeat = state.turn;
-      curtainPending = true;
+    if (state.ended) {
+      clearSideshowReveal();
+      onHandEnded();
+    } else {
+      checkSideshowReveal(activeHumanSeat());
+      if (playMode === 'local' && seatCountHuman() >= 2 && state.turn >= 0 && !state.players[state.turn].isAI && state.turn !== viewingSeat) {
+        viewingSeat = state.turn;
+        curtainPending = true;
+      }
     }
 
     if (playMode === 'p2p' && isHost) broadcastP2PState();
@@ -645,9 +690,11 @@
 
       const cardRow = document.createElement('div');
       cardRow.className = 'seat-tpt-cards';
-      const showFace = state.ended && p.revealed;
+      const isSSReveal = Boolean(sideshowReveal && !state.ended && sideshowReveal.oppSeat === p.seat);
+      const showFace = (state.ended && p.revealed) || isSSReveal;
+      const cardsToShow = isSSReveal ? sideshowReveal.oppCards : p.cards;
       for (let k = 0; k < 3; k++) {
-        const cid = showFace ? p.cards[k] : -1;
+        const cid = showFace ? cardsToShow[k] : -1;
         cardRow.insertAdjacentHTML('beforeend', Cards.renderCardSVG(cid, {
           faceDown: !showFace,
           compact: true,
@@ -669,12 +716,7 @@
 
   function formatLastAction(act) {
     if (!act) return '';
-    const map = {
-      boot: 'BOOT', blind: 'BLIND', blind_2x: 'BLIND 2×', chaal: 'CHAAL',
-      raise: '2×', see: 'SEEN', fold: 'PACK', show: 'SHOW', allin: 'ALL-IN',
-      sideshow: 'SS?', sideshow_won: 'SS WIN', sideshow_lost: 'SS OUT', sideshow_declined: 'DECLINED'
-    };
-    return map[act] || act.toUpperCase();
+    return t['act_' + act] || act.toUpperCase();
   }
 
   function renderHand(heroSeat) {
@@ -763,6 +805,7 @@
     const sideshowBtn = $('sideshowBtn');
     const showBtn = $('showBtn');
     const ssRow = $('sideshowReplyRow');
+    const ssTargetRow = $('sideshowTargetRow');
     const mainRow = $('betMainRow');
     const specRow = $('betSpecialRow');
     const showResBtn = $('showResultBtn');
@@ -773,8 +816,11 @@
 
     if (!state || state.ended || isSpectator || curtainPending || heroSeat < 0) {
       if (ssRow) ssRow.hidden = true;
+      if (ssTargetRow) ssTargetRow.hidden = true;
       if (mainRow) mainRow.hidden = false;
       if (specRow) specRow.hidden = false;
+      sideshowBtn.hidden = false;
+      showBtn.hidden = true;
       for (const b of [foldBtn, callBtn, raiseBtn, sideshowBtn, showBtn]) {
         if (b) b.disabled = true;
       }
@@ -785,6 +831,7 @@
     const hero = state.players[heroSeat];
     if (leg.canAcceptSideshow || leg.canDeclineSideshow) {
       if (ssRow) ssRow.hidden = false;
+      if (ssTargetRow) ssTargetRow.hidden = true;
       if (mainRow) mainRow.hidden = true;
       if (specRow) specRow.hidden = true;
       $('ssAcceptBtn').disabled = !leg.canAcceptSideshow;
@@ -796,6 +843,11 @@
     if (mainRow) mainRow.hidden = false;
     if (specRow) specRow.hidden = false;
 
+    const activeCount = state.players.filter(p => p.activeInHand && !p.folded).length;
+    const isHeadsUp = activeCount <= 2;
+    sideshowBtn.hidden = isHeadsUp;
+    showBtn.hidden = !isHeadsUp;
+
     foldBtn.disabled = !leg.canFold;
     callBtn.disabled = !leg.canCall;
     callBtn.textContent = leg.canCall
@@ -804,9 +856,41 @@
     raiseBtn.disabled = !leg.canRaise;
     raiseBtn.textContent = leg.canRaise ? `${t.raise2x} (${leg.raiseAmt})` : t.raise2x;
     sideshowBtn.disabled = !leg.canSideshow;
-    sideshowBtn.textContent = leg.canSideshow ? `${t.sideshowBtn} (${leg.callAmt})` : t.sideshowBtn;
+    if (leg.canSideshow) {
+      if (leg.sideshowTargets.length >= 2) {
+        sideshowBtn.textContent = `${t.sideshowBtn} (${leg.callAmt}) ▾`;
+      } else {
+        const tgtName = state.players[leg.sideshowTarget]?.name || '';
+        sideshowBtn.textContent = tgtName
+          ? `${t.sideshowBtn} ${tgtName} (${leg.callAmt})`
+          : `${t.sideshowBtn} (${leg.callAmt})`;
+      }
+    } else {
+      sideshowBtn.textContent = t.sideshowBtn;
+      sideshowTargetPickerOpen = false;
+    }
     showBtn.disabled = !leg.canShow;
     showBtn.textContent = leg.canShow ? `${t.showBtn} (${leg.showAmt})` : t.showBtn;
+
+    if (ssTargetRow) {
+      if (sideshowTargetPickerOpen && leg.canSideshow && leg.sideshowTargets.length >= 2) {
+        ssTargetRow.replaceChildren();
+        const lbl = document.createElement('span');
+        lbl.textContent = t.sideshowPickTarget;
+        ssTargetRow.append(lbl);
+        for (const tSeat of leg.sideshowTargets) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn';
+          btn.textContent = state.players[tSeat]?.name || `P${tSeat + 1}`;
+          btn.onclick = () => performAction(heroSeat, 'sideshow', { targetSeat: tSeat });
+          ssTargetRow.append(btn);
+        }
+        ssTargetRow.hidden = false;
+      } else {
+        ssTargetRow.hidden = true;
+      }
+    }
   }
 
   function renderMetaAndStatus(heroSeat) {
@@ -820,7 +904,7 @@
     const lim = Core.potLimitOf(state.rules);
     const limTag = $('limitTag');
     if (lim > 0) {
-      limTag.textContent = `MAX ${lim}`;
+      limTag.textContent = t.potCapTag.replace('{n}', lim);
       limTag.hidden = false;
     } else {
       limTag.hidden = true;
@@ -829,9 +913,9 @@
     const cb = $('cryptoBadge');
     const hb = $('hostAiBadge');
     if (cb) cb.hidden = playMode !== 'p2p';
-    if (cb && playMode === 'p2p') cb.textContent = 'SRA 257-bit';
+    if (cb && playMode === 'p2p') cb.textContent = t.cryptoBadgeText;
     if (hb) hb.hidden = !(playMode === 'p2p' && state.players.some(p => p.isAI));
-    if (hb && !hb.hidden) hb.textContent = 'Host AI';
+    if (hb && !hb.hidden) hb.textContent = t.hostAiBadgeText;
 
     const banner = $('turnBanner');
     const ssBanner = $('sideshowBanner');
@@ -839,9 +923,21 @@
       if (state.pendingSideshow) {
         const fromN = state.players[state.pendingSideshow.from]?.name || 'P';
         const tgtN = state.players[state.pendingSideshow.target]?.name || 'P';
+        ssBanner.className = 'sideshow-banner';
         ssBanner.textContent = state.pendingSideshow.target === heroSeat
           ? `${fromN} ${t.sideshowIncoming}`
           : `${fromN} → ${tgtN}: ${t.waitingTarget}`;
+        ssBanner.hidden = false;
+      } else if (sideshowReveal && !state.ended) {
+        ssBanner.className = 'sideshow-banner ' + (sideshowReveal.heroWon ? 'is-win' : 'is-loss');
+        const msgKey = sideshowReveal.tied
+          ? 'sideshowTiedBanner'
+          : (sideshowReveal.heroWon ? 'sideshowWonBanner' : 'sideshowLostBanner');
+        const msg = (t[msgKey] || '').replace('{name}', sideshowReveal.oppName);
+        const cardsHtml = sideshowReveal.oppCards.map(c =>
+          Cards.renderCardSVG(c, { compact: true, fourColor: prefs.fourColor, wild: Core.isWildCard(c, state.rules) })
+        ).join('');
+        ssBanner.innerHTML = `<span>${escapeHtml(msg)}</span><div class="sideshow-reveal-cards">${cardsHtml}</div>`;
         ssBanner.hidden = false;
       } else {
         ssBanner.hidden = true;
@@ -882,10 +978,10 @@
     const isSolo = playMode === 'solo';
     const b = isSolo ? prefs.statsSolo : prefs.statsMulti;
     const cells = [
-      ['Hands', b.hands],
-      ['Wins', b.wins],
-      ['Net', (b.netChips > 0 ? '+' : '') + b.netChips],
-      ['Best', '+' + b.maxWin]
+      [t.statHands, b.hands],
+      [t.statWins, b.wins],
+      [t.statNet, (b.netChips > 0 ? '+' : '') + b.netChips],
+      [t.statBest, '+' + b.maxWin]
     ];
     grid.replaceChildren();
     for (const [label, val] of cells) {
@@ -988,6 +1084,16 @@
       return;
     }
 
+    if (state.players[heroSeat]?.folded) {
+      if (mobBar) mobBar.hidden = true;
+      body.replaceChildren();
+      const p = document.createElement('p');
+      p.className = 'eval-empty';
+      p.textContent = t.evalFolded;
+      body.append(p);
+      return;
+    }
+
     const vs = Core.visibleState(state, heroSeat);
     const ev = AI.evaluateDecision(vs, heroSeat, { opponentLevel: prefs.aiLevel });
     body.replaceChildren();
@@ -1038,7 +1144,7 @@
       if (ev.is235Killer) {
         const w = document.createElement('div');
         w.className = 'eval-warn-box';
-        w.textContent = '★ 2-3-5 Trail Killer!';
+        w.textContent = t.killer235Banner;
         body.append(w);
       }
       if (mobBar) {
@@ -1086,7 +1192,7 @@
       const ev = (p.revealed && p.cards.length === 3) ? Core.evalHand(p.cards, state.rules) : null;
       const top = document.createElement('div');
       top.className = 'win-top';
-      top.innerHTML = `<span>${escapeHtml(p.name)}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? ' (killed by 235)' : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
+      top.innerHTML = `<span>${escapeHtml(p.name)}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? escapeHtml(t.killedBy235Tag) : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
       row.append(top);
       if (p.revealed && p.cards.length === 3) {
         const cr = document.createElement('div');
@@ -1138,7 +1244,7 @@
       const go = document.createElement('button');
       go.type = 'button';
       go.className = 'act-btn primary';
-      go.textContent = 'Play';
+      go.textContent = t.playPuzzle;
       go.onclick = () => {
         loadPuzzle(pz.id);
         $('puzzleDialog').close();
@@ -1162,6 +1268,8 @@
     undoStack = [];
     redoStack = [];
     viewingSeat = 0;
+    clearSideshowReveal();
+    lastSideshowCount = 0;
     applyLanguage(lang);
   }
 
@@ -1206,6 +1314,7 @@
       b.classList.toggle('active', b.dataset.mode === draftMode);
     }
     $('p2pLobbyBox').hidden = draftMode !== 'p2p';
+    $('applyModeBtn').hidden = draftMode === 'p2p';
     $('rPlayerCount').value = String(prefs.rules.playerCount);
     $('assistPolicySelect').value = assistPolicy;
     syncRuleInputsFromObj(prefs.rules);
@@ -1244,11 +1353,11 @@
       lbl.textContent = `#${i + 1}`;
       const sel = document.createElement('select');
       const hOpt = document.createElement('option');
-      hOpt.value = 'human'; hOpt.textContent = 'Human';
+      hOpt.value = 'human'; hOpt.textContent = t.seatHuman;
       sel.append(hOpt);
       for (let l = 1; l <= 6; l++) {
         const o = document.createElement('option');
-        o.value = 'ai' + l; o.textContent = `AI Lv.${l}`;
+        o.value = 'ai' + l; o.textContent = t.seatAiLevel.replace('{n}', l);
         sel.append(o);
       }
       sel.value = s.isAI ? ('ai' + s.aiLevel) : 'human';
@@ -1346,6 +1455,10 @@
             if (incHand < p2pSyncedHandNo || (incHand === p2pSyncedHandNo && incSeq < p2pSyncedSeq)) {
               return;
             }
+            if (incHand !== p2pSyncedHandNo) {
+              clearSideshowReveal();
+              lastSideshowCount = 0;
+            }
             p2pSyncedHandNo = incHand;
             p2pSyncedSeq = incSeq;
             if (Number.isInteger(msg.mySeat) && msg.mySeat >= 0) mySeat = msg.mySeat;
@@ -1367,6 +1480,7 @@
             if (mySeat >= 0 && clean.players[mySeat]?.seen && sealedClientHand) {
               for (const e of sealedClientHand) e.decrypted = true;
             }
+            checkSideshowReveal(mySeat);
             renderAll();
           }
           return;
@@ -1432,7 +1546,18 @@
     $('foldBtn').onclick = () => performAction(activeHumanSeat(), 'fold');
     $('callBtn').onclick = () => performAction(activeHumanSeat(), 'call');
     $('raiseBtn').onclick = () => performAction(activeHumanSeat(), 'raise');
-    $('sideshowBtn').onclick = () => performAction(activeHumanSeat(), 'sideshow');
+    $('sideshowBtn').onclick = () => {
+      const hs = activeHumanSeat();
+      if (!state || hs < 0) return;
+      const leg = Core.legalActions(state, hs);
+      if (!leg.canSideshow) return;
+      if (leg.sideshowTargets.length >= 2) {
+        sideshowTargetPickerOpen = !sideshowTargetPickerOpen;
+        renderActionButtons(hs);
+      } else {
+        performAction(hs, 'sideshow', { targetSeat: leg.sideshowTarget });
+      }
+    };
     $('showBtn').onclick = () => performAction(activeHumanSeat(), 'show');
     $('ssAcceptBtn').onclick = () => performAction(activeHumanSeat(), 'sideshow_accept');
     $('ssDeclineBtn').onclick = () => performAction(activeHumanSeat(), 'sideshow_decline');
@@ -1450,7 +1575,7 @@
       renderAll();
     };
     $('evalToggleBtn').onclick = toggleEval;
-    $('mEvalBtn').onclick = toggleEval;
+    $('mPuzzleBtn').onclick = () => { renderPuzzleList(); $('puzzleDialog').showModal(); };
 
     const newHandAction = () => {
       handNo++;
@@ -1478,6 +1603,21 @@
     };
 
     $('resetScoreBtn').onclick = () => {
+      const btn = $('resetScoreBtn');
+      if (!resetScoreArmed) {
+        resetScoreArmed = true;
+        if (btn) btn.textContent = t.confirmResetScores;
+        showToast(t.toastResetConfirm);
+        clearTimeout(resetScoreTimer);
+        resetScoreTimer = setTimeout(() => {
+          resetScoreArmed = false;
+          if (btn) btn.textContent = t.resetScores;
+        }, 4000);
+        return;
+      }
+      resetScoreArmed = false;
+      clearTimeout(resetScoreTimer);
+      if (btn) btn.textContent = t.resetScores;
       if (playMode === 'solo') prefs.statsSolo = { hands: 0, wins: 0, netChips: 0, maxWin: 0 };
       else prefs.statsMulti = { hands: 0, wins: 0, netChips: 0, maxWin: 0 };
       savePrefs();
@@ -1485,6 +1625,9 @@
       renderScoreboard();
     };
 
+    $('puzzleRetryBtn').onclick = () => {
+      if (currentPuzzle) loadPuzzle(currentPuzzle.id);
+    };
     $('puzzleHintBtn').onclick = () => {
       if (currentPuzzle) showToast(t[currentPuzzle.hintKey] || '');
     };
@@ -1515,6 +1658,7 @@
         draftMode = nextMode;
         for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) x.classList.toggle('active', x === b);
         $('p2pLobbyBox').hidden = nextMode !== 'p2p';
+        $('applyModeBtn').hidden = nextMode === 'p2p';
         // Auto-fill >= 2 human seats when switching Solo -> Pass & Play!
         if (nextMode === 'local' && draftSeats.filter(s => !s.isAI).length < 2) {
           draftSeats.forEach((s, i) => {
@@ -1533,39 +1677,44 @@
     }
     $('rPlayerCount').onchange = renderSeatConfig;
     $('applyModeBtn').onclick = () => {
+      if (draftMode === 'p2p') {
+        $('modeDialog').close();
+        return;
+      }
       const rules = collectRulesFromDialog();
       assistPolicy = $('assistPolicySelect').value;
       playMode = draftMode;
       if (draftMode === 'local' && draftSeats.filter(s => !s.isAI).length < 2) {
         draftSeats[0].isAI = false; draftSeats[1].isAI = false;
       }
-      prefs.felt = $('feltSelect').value;
-      prefs.fourColor = $('fourColorToggle').checked;
       savePrefs();
-      applyFeltAndColor();
       $('modeDialog').close();
-      if (draftMode === 'p2p') {
-        setupP2P({ isHost: true, transport: $('p2pTransportSelect').value, role: 'player' });
-      } else {
-        cleanupP2P(false);
-        startNewHand({ rules, seats: draftSeats, resetStacks: true });
-      }
+      cleanupP2P(false);
+      startNewHand({ rules, seats: draftSeats, resetStacks: true });
     };
 
     $('createRoomBtn').onclick = () => {
       const rules = collectRulesFromDialog();
+      assistPolicy = $('assistPolicySelect').value;
       prefs.rules = rules;
+      savePrefs();
       setupP2P({ isHost: true, transport: $('p2pTransportSelect').value, role: 'player' });
+      $('modeDialog').close();
+      showToast(t.toastRoomCreated.replace('{code}', roomCode));
     };
     $('joinRoomBtn').onclick = () => {
       const code = P2P ? P2P.normalizeRoomCode($('joinRoomInput').value) : '';
       if (code.length < 4) { showToast(t.toastRoomRequired); return; }
       setupP2P({ isHost: false, roomCode: code, transport: $('p2pTransportSelect').value, role: 'player' });
+      $('modeDialog').close();
+      showToast(t.toastRoomJoined.replace('{code}', code));
     };
     $('spectateBtn').onclick = () => {
       const code = P2P ? P2P.normalizeRoomCode($('joinRoomInput').value) : '';
       if (code.length < 4) { showToast(t.toastRoomRequired); return; }
       setupP2P({ isHost: false, roomCode: code, transport: $('p2pTransportSelect').value, role: 'spectator' });
+      $('modeDialog').close();
+      showToast(t.toastRoomJoined.replace('{code}', code));
     };
     $('leaveToAiBtn').onclick = () => { cleanupP2P(true); playMode = 'solo'; startNewHand({}); };
     $('disconnectBtn').onclick = () => { cleanupP2P(false); playMode = 'solo'; startNewHand({}); };
@@ -1591,6 +1740,12 @@
         clearTimeout(aiTimer);
         const restored = Core.importRecord($('ioTextarea').value);
         state = restored;
+        prefs.rules = Core.normalizeRules(state.rules);
+        prefs.playerCount = state.players.length;
+        seatConfigs = state.players.map((p, i) => ({
+          seat: i, name: p.name, isAI: p.isAI, aiLevel: p.aiLevel, stack: p.stack
+        }));
+        savePrefs();
         handNo = state.handNo;
         dealer = state.dealer;
         currentPuzzle = null;
@@ -1598,6 +1753,8 @@
         recordedHandNo = -1;
         undoStack = [];
         redoStack = [];
+        clearSideshowReveal();
+        lastSideshowCount = Array.isArray(state.sideshowHistory) ? state.sideshowHistory.length : 0;
         $('ioDialog').close();
         showToast(t.toastRecordLoaded);
         renderAll();
@@ -1620,10 +1777,9 @@
       $('helpDialog').showModal();
     };
     const bindAppearance = (feltId, colorId) => {
-      $(feltId).onchange = e => { prefs.felt = e.target.value; savePrefs(); applyFeltAndColor(); };
-      $(colorId).onchange = e => { prefs.fourColor = e.target.checked; savePrefs(); applyFeltAndColor(); };
+      if ($(feltId)) $(feltId).onchange = e => { prefs.felt = e.target.value; savePrefs(); applyFeltAndColor(); };
+      if ($(colorId)) $(colorId).onchange = e => { prefs.fourColor = e.target.checked; savePrefs(); applyFeltAndColor(); };
     };
-    bindAppearance('feltSelect', 'fourColorToggle');
     bindAppearance('helpFeltSelect', 'helpFourColor');
 
     for (const btn of document.querySelectorAll('[data-close]')) {
@@ -1643,10 +1799,19 @@
     $('fatalReloadBtn').onclick = () => location.replace(location.href);
 
     document.addEventListener('keydown', ev => {
-      if (document.querySelector('dialog[open]')) return;
-      if (ev.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      if (document.querySelector('dialog[open]') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (ev.key === '?') {
         $('help').click();
+        return;
       }
+      if (curtainPending) return;
+      const k = ev.key.toLowerCase();
+      if (k === 's' && !$('seeCardsBtn').hidden && !$('seeCardsBtn').disabled) $('seeCardsBtn').click();
+      else if (k === 'f' && !$('foldBtn').disabled) $('foldBtn').click();
+      else if (k === 'c' && !$('callBtn').disabled) $('callBtn').click();
+      else if (k === 'r' && !$('raiseBtn').disabled) $('raiseBtn').click();
+      else if (k === 'z' && !$('undoBtn').disabled) $('undoBtn').click();
     });
   }
 

@@ -36,7 +36,7 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Teen Patti Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -93,7 +93,10 @@
               <strong id="puzzleTitle"></strong>
               <span id="puzzleDesc"></span>
             </div>
-            <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            <div class="puzzle-banner-actions">
+              <button id="puzzleRetryBtn" type="button" class="mini-btn" data-text="retryPuzzle">Retry</button>
+              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            </div>
           </div>
 
           <!-- Bottom Self Zone: Blind/Seen Badge + 3 Cards + One-Tap See Cards + Action Buttons -->
@@ -123,6 +126,7 @@
                   <button id="ssAcceptBtn" type="button" class="act-btn primary" data-text="accept">Accept</button>
                   <button id="ssDeclineBtn" type="button" class="act-btn fold-btn" data-text="decline">Decline</button>
                 </div>
+                <div id="sideshowTargetRow" class="sideshow-target-row" hidden></div>
                 <div id="betMainRow" class="primary-action-row">
                   <button id="foldBtn" type="button" class="act-btn fold-btn" data-text="fold">Pack</button>
                   <button id="callBtn" type="button" class="act-btn check-btn" data-text="callBlind">Blind</button>
@@ -130,7 +134,7 @@
                 </div>
                 <div id="betSpecialRow" class="special-action-row">
                   <button id="sideshowBtn" type="button" class="act-btn subtle" data-text="sideshowBtn">Sideshow</button>
-                  <button id="showBtn" type="button" class="act-btn show-btn" data-text="showBtn">Show</button>
+                  <button id="showBtn" type="button" class="act-btn show-btn" data-text="showBtn" hidden>Show</button>
                 </div>
               </div>
             </div>
@@ -138,7 +142,7 @@
             <!-- Mobile quick toolbar strip -->
             <div class="mobile-quick-bar">
               <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+              <button id="mPuzzleBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
               <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
               <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             </div>
@@ -368,21 +372,6 @@
           <label class="switch-row"><input id="rWildAk47" type="checkbox"><span data-text="ruleWildAk47">AK47 Wildcards (A, K, 4, 7)</span></label>
         </div>
       </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </div>
     </div>
     <div class="modal-actions">
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
@@ -495,7 +484,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

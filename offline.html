@@ -218,9 +218,15 @@ html[data-felt="linen"] .pot-pill.main-pot strong { color: #7a4b00; }
   max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .sideshow-banner {
-  font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 9px;
-  background: rgba(212, 161, 56, 0.94); color: #1f1b15; border: 1px solid #fff2c4;
+  font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 10px;
+  background: rgba(212, 161, 56, 0.96); color: #1f1b15; border: 1px solid #fff2c4;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.30);
 }
+.sideshow-banner.is-win { background: rgba(46, 125, 82, 0.96); color: #f6f3eb; border-color: #9ae5b8; }
+.sideshow-banner.is-loss { background: rgba(164, 48, 38, 0.96); color: #f6f3eb; border-color: #f3b5ae; }
+.sideshow-reveal-cards { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.sideshow-reveal-cards .pcard-svg { width: 34px; height: 48px; display: block; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.35)); }
 .mobile-eval-bar {
   font-size: 0.71rem; padding: 2px 8px; border-radius: 8px;
   background: rgba(24, 54, 42, 0.92); border: 1px solid #6ec292; color: #e6f7ec;
@@ -235,6 +241,7 @@ html[data-felt="linen"] .pot-pill.main-pot strong { color: #7a4b00; }
 }
 .puzzle-text { display: flex; flex-direction: column; min-width: 0; }
 .puzzle-text span { color: var(--felt-muted); font-size: 0.71rem; }
+.puzzle-banner-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 
 /* Bottom Self Zone */
 .self-zone {
@@ -281,8 +288,14 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
 
 .action-controls { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .sideshow-reply-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.sideshow-target-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px;
+  padding: 5px 7px; border-radius: 9px; background: var(--felt-chip); border: 1px solid var(--gold);
+  font-size: 0.74rem; color: var(--felt-ink);
+}
+.sideshow-target-row .mini-btn { min-height: 34px; padding: 2px 10px; }
 .primary-action-row { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) minmax(0, 1.15fr); gap: 6px; }
-.special-action-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.special-action-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 
 .act-btn {
   min-height: 40px; min-width: 0; padding: 0 10px; border-radius: 9px;
@@ -561,13 +574,13 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
   .see-cards-btn { min-height: 40px; padding: 0 10px; font-size: 0.78rem; }
   .combo-legend { font-size: 0.61rem; }
   .primary-action-row, .special-action-row { gap: 4px; }
-  .act-btn { min-height: 38px; font-size: 0.77rem; padding: 0 5px; }
+  .act-btn { min-height: 44px; font-size: 0.79rem; padding: 0 6px; }
 
   .mobile-quick-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding-top: 2px; }
   .mq-btn {
-    min-height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
-    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px;
+    min-height: 36px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.72rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
   }
 
   .mobile-tabs {
@@ -575,7 +588,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
     padding: 4px 6px 6px; border-top: 1px solid var(--line); background: var(--bg); flex-shrink: 0;
   }
   .tab-btn {
-    min-height: 40px; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
+    min-height: 44px; min-width: 0; border: 1px solid var(--line); border-radius: 9px;
     background: var(--surface); color: var(--muted); font-size: 0.80rem; font-weight: 700;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
@@ -594,7 +607,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Teen Patti Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -651,7 +664,10 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
               <strong id="puzzleTitle"></strong>
               <span id="puzzleDesc"></span>
             </div>
-            <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            <div class="puzzle-banner-actions">
+              <button id="puzzleRetryBtn" type="button" class="mini-btn" data-text="retryPuzzle">Retry</button>
+              <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
+            </div>
           </div>
 
           <!-- Bottom Self Zone: Blind/Seen Badge + 3 Cards + One-Tap See Cards + Action Buttons -->
@@ -681,6 +697,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
                   <button id="ssAcceptBtn" type="button" class="act-btn primary" data-text="accept">Accept</button>
                   <button id="ssDeclineBtn" type="button" class="act-btn fold-btn" data-text="decline">Decline</button>
                 </div>
+                <div id="sideshowTargetRow" class="sideshow-target-row" hidden></div>
                 <div id="betMainRow" class="primary-action-row">
                   <button id="foldBtn" type="button" class="act-btn fold-btn" data-text="fold">Pack</button>
                   <button id="callBtn" type="button" class="act-btn check-btn" data-text="callBlind">Blind</button>
@@ -688,7 +705,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
                 </div>
                 <div id="betSpecialRow" class="special-action-row">
                   <button id="sideshowBtn" type="button" class="act-btn subtle" data-text="sideshowBtn">Sideshow</button>
-                  <button id="showBtn" type="button" class="act-btn show-btn" data-text="showBtn">Show</button>
+                  <button id="showBtn" type="button" class="act-btn show-btn" data-text="showBtn" hidden>Show</button>
                 </div>
               </div>
             </div>
@@ -696,7 +713,7 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
             <!-- Mobile quick toolbar strip -->
             <div class="mobile-quick-bar">
               <button id="mUndoBtn" type="button" class="mq-btn" data-text="undo">↶ Undo</button>
-              <button id="mEvalBtn" type="button" class="mq-btn" data-text="evalBtn">◎ Eval</button>
+              <button id="mPuzzleBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
               <button id="mNewBtn" type="button" class="mq-btn" data-text="newHand">↺ New</button>
               <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
             </div>
@@ -926,21 +943,6 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
           <label class="switch-row"><input id="rWildAk47" type="checkbox"><span data-text="ruleWildAk47">AK47 Wildcards (A, K, 4, 7)</span></label>
         </div>
       </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </div>
     </div>
     <div class="modal-actions">
       <button id="applyModeBtn" type="button" class="act-btn primary" data-text="applyStart">Apply &amp; Start</button>
@@ -1051,7 +1053,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
+        <a id="feedbackLink" class="feedback-link" href="https://peterkuo.github.io/webApps/feedback/?app=teen-patti&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / idea</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1072,7 +1074,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 /*
@@ -1123,7 +1125,7 @@ const RELEASE = 'v001';
     stakeLabel: 'Stake',
     blindBadge: 'BLIND',
     seenBadge: 'SEEN',
-    sealedBadge: 'SRA Sealed',
+    sealedBadge: 'Sealed Deck',
     seeCardsBtn: 'See Cards',
     tapSeeHint: 'Playing blind (half stake) · Tap to flip & decrypt your 3 cards',
     heroCardsLegend: 'Blind = 1× stake │ Seen = 2× stake',
@@ -1320,7 +1322,42 @@ const RELEASE = 'v001';
     deadKnownLabel: 'Known Dead',
     blindLeftLabel: 'Blind Rounds Left',
     scoreScopeSolo: 'Local stats · Solo vs AI',
-    scoreScopeMulti: 'Local stats · Multiplayer'
+    scoreScopeMulti: 'Local stats · Multiplayer',
+    statHands: 'Hands',
+    statWins: 'Wins',
+    statNet: 'Net',
+    statBest: 'Best',
+    act_boot: 'BOOT',
+    act_blind: 'BLIND',
+    act_blind_2x: 'BLIND 2×',
+    act_chaal: 'CHAAL',
+    act_raise: '2×',
+    act_see: 'SEEN',
+    act_fold: 'PACK',
+    act_show: 'SHOW',
+    act_allin: 'ALL-IN',
+    act_sideshow: 'COMPARE?',
+    act_sideshow_won: 'WIN',
+    act_sideshow_lost: 'OUT',
+    act_sideshow_declined: 'DECLINED',
+    seatHuman: 'Human',
+    seatAiLevel: 'AI Lv.{n}',
+    playPuzzle: 'Play',
+    retryPuzzle: 'Retry',
+    killedBy235Tag: ' (killed by 235)',
+    killer235Banner: '★ 2-3-5 Trail Killer!',
+    evalFolded: 'You folded this hand. Wait for showdown or start a new hand.',
+    cryptoBadgeText: 'Encrypted Deck',
+    hostAiBadgeText: 'Host AI',
+    potCapTag: 'Cap {n}',
+    sideshowWonBanner: 'Compare Won! {name} is out',
+    sideshowLostBanner: 'Compare Lost! You are out vs {name}',
+    sideshowTiedBanner: 'Tie — requester out vs {name}',
+    sideshowPickTarget: 'Choose opponent to compare:',
+    confirmResetScores: 'Confirm?',
+    toastResetConfirm: 'Tap again to clear local stats.',
+    toastRoomCreated: 'Room {code} created!',
+    toastRoomJoined: 'Joining room {code}…'
   };
 
   const zhTW = Object.assign({}, en, {
@@ -1335,7 +1372,7 @@ const RELEASE = 'v001';
     stakeLabel: '基準注',
     blindBadge: '盲打',
     seenBadge: '已看牌',
-    sealedBadge: 'SRA 加密封印',
+    sealedBadge: '加密暗牌鎖定',
     seeCardsBtn: '翻開看牌',
     tapSeeHint: '盲打享半注特權（1×）· 點擊「翻開看牌」解密你的 3 張牌',
     heroCardsLegend: '盲打 = 1× 基準注 │ 看牌 = 2× 基準注',
@@ -1532,7 +1569,42 @@ const RELEASE = 'v001';
     deadKnownLabel: '已知亮出牌',
     blindLeftLabel: '剩餘盲打輪數',
     scoreScopeSolo: '本機戰績 · 單人對電腦',
-    scoreScopeMulti: '本機戰績 · 多人對局'
+    scoreScopeMulti: '本機戰績 · 多人對局',
+    statHands: '局數',
+    statWins: '勝場',
+    statNet: '淨損益',
+    statBest: '單局最高',
+    act_boot: '底注',
+    act_blind: '盲跟',
+    act_blind_2x: '盲加倍',
+    act_chaal: '跟注',
+    act_raise: '加倍',
+    act_see: '看牌',
+    act_fold: '棄牌',
+    act_show: '開牌',
+    act_allin: '全下',
+    act_sideshow: '比牌中',
+    act_sideshow_won: '比牌勝',
+    act_sideshow_lost: '比牌敗',
+    act_sideshow_declined: '拒比牌',
+    seatHuman: '真人玩家',
+    seatAiLevel: '電腦 Lv.{n}',
+    playPuzzle: '開始挑戰',
+    retryPuzzle: '重試本題',
+    killedBy235Tag: '（被 2-3-5 吃掉）',
+    killer235Banner: '★ 2-3-5 豹子剋星！',
+    evalFolded: '本局已棄牌，請等待攤牌或開啟新一局。',
+    cryptoBadgeText: '加密暗牌',
+    hostAiBadgeText: '房主代管 AI',
+    potCapTag: '封頂 {n}',
+    sideshowWonBanner: '比牌勝出！{name} 出局',
+    sideshowLostBanner: '比牌落敗！你已出局（對手 {name}）',
+    sideshowTiedBanner: '比牌平手（發起者出局 · 對手 {name}）',
+    sideshowPickTarget: '請選擇要比牌的對象：',
+    confirmResetScores: '再按確認',
+    toastResetConfirm: '請再按一次以清空本機累計戰績。',
+    toastRoomCreated: '已建立房間 {code}！',
+    toastRoomJoined: '正在加入房間 {code}…'
   });
 
   const zhCN = Object.assign({}, en, {
@@ -1547,7 +1619,7 @@ const RELEASE = 'v001';
     stakeLabel: '基准注',
     blindBadge: '盲打',
     seenBadge: '已看牌',
-    sealedBadge: 'SRA 加密封印',
+    sealedBadge: '加密暗牌锁定',
     seeCardsBtn: '翻开看牌',
     tapSeeHint: '盲打享半注特权（1×）· 点击「翻开看牌」解密你的 3 张牌',
     heroCardsLegend: '盲打 = 1× 基准注 │ 看牌 = 2× 基准注',
@@ -1705,7 +1777,42 @@ const RELEASE = 'v001';
     toastUndoDenied: '对方拒绝了悔棋请求。',
     toastScoreReset: '累计战绩已归零。',
     scoreScopeSolo: '本机战绩 · 单人对电脑',
-    scoreScopeMulti: '本机战绩 · 多人对局'
+    scoreScopeMulti: '本机战绩 · 多人对局',
+    statHands: '局数',
+    statWins: '胜场',
+    statNet: '净损益',
+    statBest: '单局最高',
+    act_boot: '底注',
+    act_blind: '闷跟',
+    act_blind_2x: '闷加倍',
+    act_chaal: '跟注',
+    act_raise: '加倍',
+    act_see: '看牌',
+    act_fold: '弃牌',
+    act_show: '开牌',
+    act_allin: '全下',
+    act_sideshow: '比牌中',
+    act_sideshow_won: '比牌胜',
+    act_sideshow_lost: '比牌败',
+    act_sideshow_declined: '拒比牌',
+    seatHuman: '真人玩家',
+    seatAiLevel: '电脑 Lv.{n}',
+    playPuzzle: '开始挑战',
+    retryPuzzle: '重试本题',
+    killedBy235Tag: '（被 2-3-5 吃掉）',
+    killer235Banner: '★ 2-3-5 豹子克星！',
+    evalFolded: '本局已弃牌，请等待摊牌或开启新一局。',
+    cryptoBadgeText: '加密暗牌',
+    hostAiBadgeText: '房主代管 AI',
+    potCapTag: '封顶 {n}',
+    sideshowWonBanner: '比牌胜出！{name} 出局',
+    sideshowLostBanner: '比牌落败！你已出局（对手 {name}）',
+    sideshowTiedBanner: '比牌平手（发起者出局 · 对手 {name}）',
+    sideshowPickTarget: '请选择要比牌的对象：',
+    confirmResetScores: '再按确认',
+    toastResetConfirm: '请再按一次以清空本机累计战绩。',
+    toastRoomCreated: '已创建房间 {code}！',
+    toastRoomJoined: '正在加入房间 {code}…'
   });
 
   function patchLang(overrides) {
@@ -4743,6 +4850,12 @@ const RELEASE = 'v001';
       return { action: 'raise', reason: 'value_raise' };
     }
 
+    // Balanced low-frequency bluff raise heads-up against passive lines (never with showdown value)
+    if (leg.canRaise && activeCount === 2 && !facingRaise && pRaw < 0.22 &&
+        vs.currentStake <= vs.rules.bootAmt * 2 && pot >= callAmt * 2.5 && rng() < 0.12) {
+      return { action: 'raise', reason: 'balanced_bluff' };
+    }
+
     if (is235Killer && facingRaise && pot >= callAmt * 4 && leg.canCall) {
       return { action: 'call', reason: '235_spec_call' };
     }
@@ -4924,6 +5037,12 @@ const RELEASE = 'v001';
   let resultDismissed = false;
   let recordedHandNo = -1;
   let currentPuzzle = null;
+  let sideshowReveal = null;
+  let sideshowRevealTimer = null;
+  let sideshowTargetPickerOpen = false;
+  let lastSideshowCount = 0;
+  let resetScoreArmed = false;
+  let resetScoreTimer = null;
 
   // P2P & Mental Poker session state
   let net = null;
@@ -5097,11 +5216,41 @@ const RELEASE = 'v001';
     };
   }
 
+  function clearSideshowReveal() {
+    clearTimeout(sideshowRevealTimer);
+    sideshowRevealTimer = null;
+    sideshowReveal = null;
+    sideshowTargetPickerOpen = false;
+  }
+
+  function checkSideshowReveal(heroSeat) {
+    if (!state || !Array.isArray(state.sideshowHistory)) return;
+    if (state.sideshowHistory.length <= lastSideshowCount) return;
+    const entry = state.sideshowHistory[state.sideshowHistory.length - 1];
+    lastSideshowCount = state.sideshowHistory.length;
+    if (!entry || entry.declined || state.ended || heroSeat < 0) return;
+    if (entry.from !== heroSeat && entry.target !== heroSeat) return;
+    const oppSeat = entry.from === heroSeat ? entry.target : entry.from;
+    const oppCards = oppSeat === entry.from ? entry.cardsFrom : entry.cardsTarget;
+    if (!Array.isArray(oppCards) || oppCards.length !== 3) return;
+    clearTimeout(sideshowRevealTimer);
+    sideshowReveal = {
+      oppSeat,
+      oppName: state.players[oppSeat]?.name || `P${oppSeat + 1}`,
+      oppCards: oppCards.slice(),
+      heroWon: entry.loser !== heroSeat,
+      tied: Boolean(entry.tied)
+    };
+    sideshowRevealTimer = setTimeout(() => {
+      sideshowReveal = null;
+      sideshowRevealTimer = null;
+      renderAll();
+    }, 3800);
+  }
+
   function applyFeltAndColor() {
     document.documentElement.dataset.felt = prefs.felt;
-    if ($('feltSelect')) $('feltSelect').value = prefs.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt;
-    if ($('fourColorToggle')) $('fourColorToggle').checked = prefs.fourColor;
     if ($('helpFourColor')) $('helpFourColor').checked = prefs.fourColor;
     renderAll();
   }
@@ -5139,7 +5288,10 @@ const RELEASE = 'v001';
     undoStack = [];
     redoStack = [];
     sealedClientHand = null;
+    clearSideshowReveal();
+    lastSideshowCount = 0;
 
+    if (o.resetStacks) dealer = 0;
     const rules = Core.normalizeRules(o.rules || prefs.rules);
     prefs.rules = rules;
     prefs.playerCount = rules.playerCount;
@@ -5274,6 +5426,7 @@ const RELEASE = 'v001';
     }
 
     const prevSnap = Core.cloneState(state);
+    sideshowTargetPickerOpen = false;
     try {
       state = Core.applyAction(state, seat, action, reqOpts);
     } catch (err) {
@@ -5291,10 +5444,15 @@ const RELEASE = 'v001';
       else showToast(t.toastPuzzleTry);
     }
 
-    if (state.ended) onHandEnded();
-    else if (playMode === 'local' && seatCountHuman() >= 2 && state.turn >= 0 && !state.players[state.turn].isAI && state.turn !== viewingSeat) {
-      viewingSeat = state.turn;
-      curtainPending = true;
+    if (state.ended) {
+      clearSideshowReveal();
+      onHandEnded();
+    } else {
+      checkSideshowReveal(activeHumanSeat());
+      if (playMode === 'local' && seatCountHuman() >= 2 && state.turn >= 0 && !state.players[state.turn].isAI && state.turn !== viewingSeat) {
+        viewingSeat = state.turn;
+        curtainPending = true;
+      }
     }
 
     if (playMode === 'p2p' && isHost) broadcastP2PState();
@@ -5473,9 +5631,11 @@ const RELEASE = 'v001';
 
       const cardRow = document.createElement('div');
       cardRow.className = 'seat-tpt-cards';
-      const showFace = state.ended && p.revealed;
+      const isSSReveal = Boolean(sideshowReveal && !state.ended && sideshowReveal.oppSeat === p.seat);
+      const showFace = (state.ended && p.revealed) || isSSReveal;
+      const cardsToShow = isSSReveal ? sideshowReveal.oppCards : p.cards;
       for (let k = 0; k < 3; k++) {
-        const cid = showFace ? p.cards[k] : -1;
+        const cid = showFace ? cardsToShow[k] : -1;
         cardRow.insertAdjacentHTML('beforeend', Cards.renderCardSVG(cid, {
           faceDown: !showFace,
           compact: true,
@@ -5497,12 +5657,7 @@ const RELEASE = 'v001';
 
   function formatLastAction(act) {
     if (!act) return '';
-    const map = {
-      boot: 'BOOT', blind: 'BLIND', blind_2x: 'BLIND 2×', chaal: 'CHAAL',
-      raise: '2×', see: 'SEEN', fold: 'PACK', show: 'SHOW', allin: 'ALL-IN',
-      sideshow: 'SS?', sideshow_won: 'SS WIN', sideshow_lost: 'SS OUT', sideshow_declined: 'DECLINED'
-    };
-    return map[act] || act.toUpperCase();
+    return t['act_' + act] || act.toUpperCase();
   }
 
   function renderHand(heroSeat) {
@@ -5591,6 +5746,7 @@ const RELEASE = 'v001';
     const sideshowBtn = $('sideshowBtn');
     const showBtn = $('showBtn');
     const ssRow = $('sideshowReplyRow');
+    const ssTargetRow = $('sideshowTargetRow');
     const mainRow = $('betMainRow');
     const specRow = $('betSpecialRow');
     const showResBtn = $('showResultBtn');
@@ -5601,8 +5757,11 @@ const RELEASE = 'v001';
 
     if (!state || state.ended || isSpectator || curtainPending || heroSeat < 0) {
       if (ssRow) ssRow.hidden = true;
+      if (ssTargetRow) ssTargetRow.hidden = true;
       if (mainRow) mainRow.hidden = false;
       if (specRow) specRow.hidden = false;
+      sideshowBtn.hidden = false;
+      showBtn.hidden = true;
       for (const b of [foldBtn, callBtn, raiseBtn, sideshowBtn, showBtn]) {
         if (b) b.disabled = true;
       }
@@ -5613,6 +5772,7 @@ const RELEASE = 'v001';
     const hero = state.players[heroSeat];
     if (leg.canAcceptSideshow || leg.canDeclineSideshow) {
       if (ssRow) ssRow.hidden = false;
+      if (ssTargetRow) ssTargetRow.hidden = true;
       if (mainRow) mainRow.hidden = true;
       if (specRow) specRow.hidden = true;
       $('ssAcceptBtn').disabled = !leg.canAcceptSideshow;
@@ -5624,6 +5784,11 @@ const RELEASE = 'v001';
     if (mainRow) mainRow.hidden = false;
     if (specRow) specRow.hidden = false;
 
+    const activeCount = state.players.filter(p => p.activeInHand && !p.folded).length;
+    const isHeadsUp = activeCount <= 2;
+    sideshowBtn.hidden = isHeadsUp;
+    showBtn.hidden = !isHeadsUp;
+
     foldBtn.disabled = !leg.canFold;
     callBtn.disabled = !leg.canCall;
     callBtn.textContent = leg.canCall
@@ -5632,9 +5797,41 @@ const RELEASE = 'v001';
     raiseBtn.disabled = !leg.canRaise;
     raiseBtn.textContent = leg.canRaise ? `${t.raise2x} (${leg.raiseAmt})` : t.raise2x;
     sideshowBtn.disabled = !leg.canSideshow;
-    sideshowBtn.textContent = leg.canSideshow ? `${t.sideshowBtn} (${leg.callAmt})` : t.sideshowBtn;
+    if (leg.canSideshow) {
+      if (leg.sideshowTargets.length >= 2) {
+        sideshowBtn.textContent = `${t.sideshowBtn} (${leg.callAmt}) ▾`;
+      } else {
+        const tgtName = state.players[leg.sideshowTarget]?.name || '';
+        sideshowBtn.textContent = tgtName
+          ? `${t.sideshowBtn} ${tgtName} (${leg.callAmt})`
+          : `${t.sideshowBtn} (${leg.callAmt})`;
+      }
+    } else {
+      sideshowBtn.textContent = t.sideshowBtn;
+      sideshowTargetPickerOpen = false;
+    }
     showBtn.disabled = !leg.canShow;
     showBtn.textContent = leg.canShow ? `${t.showBtn} (${leg.showAmt})` : t.showBtn;
+
+    if (ssTargetRow) {
+      if (sideshowTargetPickerOpen && leg.canSideshow && leg.sideshowTargets.length >= 2) {
+        ssTargetRow.replaceChildren();
+        const lbl = document.createElement('span');
+        lbl.textContent = t.sideshowPickTarget;
+        ssTargetRow.append(lbl);
+        for (const tSeat of leg.sideshowTargets) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mini-btn';
+          btn.textContent = state.players[tSeat]?.name || `P${tSeat + 1}`;
+          btn.onclick = () => performAction(heroSeat, 'sideshow', { targetSeat: tSeat });
+          ssTargetRow.append(btn);
+        }
+        ssTargetRow.hidden = false;
+      } else {
+        ssTargetRow.hidden = true;
+      }
+    }
   }
 
   function renderMetaAndStatus(heroSeat) {
@@ -5648,7 +5845,7 @@ const RELEASE = 'v001';
     const lim = Core.potLimitOf(state.rules);
     const limTag = $('limitTag');
     if (lim > 0) {
-      limTag.textContent = `MAX ${lim}`;
+      limTag.textContent = t.potCapTag.replace('{n}', lim);
       limTag.hidden = false;
     } else {
       limTag.hidden = true;
@@ -5657,9 +5854,9 @@ const RELEASE = 'v001';
     const cb = $('cryptoBadge');
     const hb = $('hostAiBadge');
     if (cb) cb.hidden = playMode !== 'p2p';
-    if (cb && playMode === 'p2p') cb.textContent = 'SRA 257-bit';
+    if (cb && playMode === 'p2p') cb.textContent = t.cryptoBadgeText;
     if (hb) hb.hidden = !(playMode === 'p2p' && state.players.some(p => p.isAI));
-    if (hb && !hb.hidden) hb.textContent = 'Host AI';
+    if (hb && !hb.hidden) hb.textContent = t.hostAiBadgeText;
 
     const banner = $('turnBanner');
     const ssBanner = $('sideshowBanner');
@@ -5667,9 +5864,21 @@ const RELEASE = 'v001';
       if (state.pendingSideshow) {
         const fromN = state.players[state.pendingSideshow.from]?.name || 'P';
         const tgtN = state.players[state.pendingSideshow.target]?.name || 'P';
+        ssBanner.className = 'sideshow-banner';
         ssBanner.textContent = state.pendingSideshow.target === heroSeat
           ? `${fromN} ${t.sideshowIncoming}`
           : `${fromN} → ${tgtN}: ${t.waitingTarget}`;
+        ssBanner.hidden = false;
+      } else if (sideshowReveal && !state.ended) {
+        ssBanner.className = 'sideshow-banner ' + (sideshowReveal.heroWon ? 'is-win' : 'is-loss');
+        const msgKey = sideshowReveal.tied
+          ? 'sideshowTiedBanner'
+          : (sideshowReveal.heroWon ? 'sideshowWonBanner' : 'sideshowLostBanner');
+        const msg = (t[msgKey] || '').replace('{name}', sideshowReveal.oppName);
+        const cardsHtml = sideshowReveal.oppCards.map(c =>
+          Cards.renderCardSVG(c, { compact: true, fourColor: prefs.fourColor, wild: Core.isWildCard(c, state.rules) })
+        ).join('');
+        ssBanner.innerHTML = `<span>${escapeHtml(msg)}</span><div class="sideshow-reveal-cards">${cardsHtml}</div>`;
         ssBanner.hidden = false;
       } else {
         ssBanner.hidden = true;
@@ -5710,10 +5919,10 @@ const RELEASE = 'v001';
     const isSolo = playMode === 'solo';
     const b = isSolo ? prefs.statsSolo : prefs.statsMulti;
     const cells = [
-      ['Hands', b.hands],
-      ['Wins', b.wins],
-      ['Net', (b.netChips > 0 ? '+' : '') + b.netChips],
-      ['Best', '+' + b.maxWin]
+      [t.statHands, b.hands],
+      [t.statWins, b.wins],
+      [t.statNet, (b.netChips > 0 ? '+' : '') + b.netChips],
+      [t.statBest, '+' + b.maxWin]
     ];
     grid.replaceChildren();
     for (const [label, val] of cells) {
@@ -5816,6 +6025,16 @@ const RELEASE = 'v001';
       return;
     }
 
+    if (state.players[heroSeat]?.folded) {
+      if (mobBar) mobBar.hidden = true;
+      body.replaceChildren();
+      const p = document.createElement('p');
+      p.className = 'eval-empty';
+      p.textContent = t.evalFolded;
+      body.append(p);
+      return;
+    }
+
     const vs = Core.visibleState(state, heroSeat);
     const ev = AI.evaluateDecision(vs, heroSeat, { opponentLevel: prefs.aiLevel });
     body.replaceChildren();
@@ -5866,7 +6085,7 @@ const RELEASE = 'v001';
       if (ev.is235Killer) {
         const w = document.createElement('div');
         w.className = 'eval-warn-box';
-        w.textContent = '★ 2-3-5 Trail Killer!';
+        w.textContent = t.killer235Banner;
         body.append(w);
       }
       if (mobBar) {
@@ -5914,7 +6133,7 @@ const RELEASE = 'v001';
       const ev = (p.revealed && p.cards.length === 3) ? Core.evalHand(p.cards, state.rules) : null;
       const top = document.createElement('div');
       top.className = 'win-top';
-      top.innerHTML = `<span>${escapeHtml(p.name)}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? ' (killed by 235)' : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
+      top.innerHTML = `<span>${escapeHtml(p.name)}${ev ? ' · ' + escapeHtml(t['cat_' + ev.catKey] || ev.catKey) : ''}${state.killedTrails.includes(p.seat) ? escapeHtml(t.killedBy235Tag) : ''}</span><strong>${won > 0 ? '+' + won : '0'}</strong>`;
       row.append(top);
       if (p.revealed && p.cards.length === 3) {
         const cr = document.createElement('div');
@@ -5966,7 +6185,7 @@ const RELEASE = 'v001';
       const go = document.createElement('button');
       go.type = 'button';
       go.className = 'act-btn primary';
-      go.textContent = 'Play';
+      go.textContent = t.playPuzzle;
       go.onclick = () => {
         loadPuzzle(pz.id);
         $('puzzleDialog').close();
@@ -5990,6 +6209,8 @@ const RELEASE = 'v001';
     undoStack = [];
     redoStack = [];
     viewingSeat = 0;
+    clearSideshowReveal();
+    lastSideshowCount = 0;
     applyLanguage(lang);
   }
 
@@ -6034,6 +6255,7 @@ const RELEASE = 'v001';
       b.classList.toggle('active', b.dataset.mode === draftMode);
     }
     $('p2pLobbyBox').hidden = draftMode !== 'p2p';
+    $('applyModeBtn').hidden = draftMode === 'p2p';
     $('rPlayerCount').value = String(prefs.rules.playerCount);
     $('assistPolicySelect').value = assistPolicy;
     syncRuleInputsFromObj(prefs.rules);
@@ -6072,11 +6294,11 @@ const RELEASE = 'v001';
       lbl.textContent = `#${i + 1}`;
       const sel = document.createElement('select');
       const hOpt = document.createElement('option');
-      hOpt.value = 'human'; hOpt.textContent = 'Human';
+      hOpt.value = 'human'; hOpt.textContent = t.seatHuman;
       sel.append(hOpt);
       for (let l = 1; l <= 6; l++) {
         const o = document.createElement('option');
-        o.value = 'ai' + l; o.textContent = `AI Lv.${l}`;
+        o.value = 'ai' + l; o.textContent = t.seatAiLevel.replace('{n}', l);
         sel.append(o);
       }
       sel.value = s.isAI ? ('ai' + s.aiLevel) : 'human';
@@ -6174,6 +6396,10 @@ const RELEASE = 'v001';
             if (incHand < p2pSyncedHandNo || (incHand === p2pSyncedHandNo && incSeq < p2pSyncedSeq)) {
               return;
             }
+            if (incHand !== p2pSyncedHandNo) {
+              clearSideshowReveal();
+              lastSideshowCount = 0;
+            }
             p2pSyncedHandNo = incHand;
             p2pSyncedSeq = incSeq;
             if (Number.isInteger(msg.mySeat) && msg.mySeat >= 0) mySeat = msg.mySeat;
@@ -6195,6 +6421,7 @@ const RELEASE = 'v001';
             if (mySeat >= 0 && clean.players[mySeat]?.seen && sealedClientHand) {
               for (const e of sealedClientHand) e.decrypted = true;
             }
+            checkSideshowReveal(mySeat);
             renderAll();
           }
           return;
@@ -6260,7 +6487,18 @@ const RELEASE = 'v001';
     $('foldBtn').onclick = () => performAction(activeHumanSeat(), 'fold');
     $('callBtn').onclick = () => performAction(activeHumanSeat(), 'call');
     $('raiseBtn').onclick = () => performAction(activeHumanSeat(), 'raise');
-    $('sideshowBtn').onclick = () => performAction(activeHumanSeat(), 'sideshow');
+    $('sideshowBtn').onclick = () => {
+      const hs = activeHumanSeat();
+      if (!state || hs < 0) return;
+      const leg = Core.legalActions(state, hs);
+      if (!leg.canSideshow) return;
+      if (leg.sideshowTargets.length >= 2) {
+        sideshowTargetPickerOpen = !sideshowTargetPickerOpen;
+        renderActionButtons(hs);
+      } else {
+        performAction(hs, 'sideshow', { targetSeat: leg.sideshowTarget });
+      }
+    };
     $('showBtn').onclick = () => performAction(activeHumanSeat(), 'show');
     $('ssAcceptBtn').onclick = () => performAction(activeHumanSeat(), 'sideshow_accept');
     $('ssDeclineBtn').onclick = () => performAction(activeHumanSeat(), 'sideshow_decline');
@@ -6278,7 +6516,7 @@ const RELEASE = 'v001';
       renderAll();
     };
     $('evalToggleBtn').onclick = toggleEval;
-    $('mEvalBtn').onclick = toggleEval;
+    $('mPuzzleBtn').onclick = () => { renderPuzzleList(); $('puzzleDialog').showModal(); };
 
     const newHandAction = () => {
       handNo++;
@@ -6306,6 +6544,21 @@ const RELEASE = 'v001';
     };
 
     $('resetScoreBtn').onclick = () => {
+      const btn = $('resetScoreBtn');
+      if (!resetScoreArmed) {
+        resetScoreArmed = true;
+        if (btn) btn.textContent = t.confirmResetScores;
+        showToast(t.toastResetConfirm);
+        clearTimeout(resetScoreTimer);
+        resetScoreTimer = setTimeout(() => {
+          resetScoreArmed = false;
+          if (btn) btn.textContent = t.resetScores;
+        }, 4000);
+        return;
+      }
+      resetScoreArmed = false;
+      clearTimeout(resetScoreTimer);
+      if (btn) btn.textContent = t.resetScores;
       if (playMode === 'solo') prefs.statsSolo = { hands: 0, wins: 0, netChips: 0, maxWin: 0 };
       else prefs.statsMulti = { hands: 0, wins: 0, netChips: 0, maxWin: 0 };
       savePrefs();
@@ -6313,6 +6566,9 @@ const RELEASE = 'v001';
       renderScoreboard();
     };
 
+    $('puzzleRetryBtn').onclick = () => {
+      if (currentPuzzle) loadPuzzle(currentPuzzle.id);
+    };
     $('puzzleHintBtn').onclick = () => {
       if (currentPuzzle) showToast(t[currentPuzzle.hintKey] || '');
     };
@@ -6343,6 +6599,7 @@ const RELEASE = 'v001';
         draftMode = nextMode;
         for (const x of document.querySelectorAll('#modeSegRow .seg-btn')) x.classList.toggle('active', x === b);
         $('p2pLobbyBox').hidden = nextMode !== 'p2p';
+        $('applyModeBtn').hidden = nextMode === 'p2p';
         // Auto-fill >= 2 human seats when switching Solo -> Pass & Play!
         if (nextMode === 'local' && draftSeats.filter(s => !s.isAI).length < 2) {
           draftSeats.forEach((s, i) => {
@@ -6361,39 +6618,44 @@ const RELEASE = 'v001';
     }
     $('rPlayerCount').onchange = renderSeatConfig;
     $('applyModeBtn').onclick = () => {
+      if (draftMode === 'p2p') {
+        $('modeDialog').close();
+        return;
+      }
       const rules = collectRulesFromDialog();
       assistPolicy = $('assistPolicySelect').value;
       playMode = draftMode;
       if (draftMode === 'local' && draftSeats.filter(s => !s.isAI).length < 2) {
         draftSeats[0].isAI = false; draftSeats[1].isAI = false;
       }
-      prefs.felt = $('feltSelect').value;
-      prefs.fourColor = $('fourColorToggle').checked;
       savePrefs();
-      applyFeltAndColor();
       $('modeDialog').close();
-      if (draftMode === 'p2p') {
-        setupP2P({ isHost: true, transport: $('p2pTransportSelect').value, role: 'player' });
-      } else {
-        cleanupP2P(false);
-        startNewHand({ rules, seats: draftSeats, resetStacks: true });
-      }
+      cleanupP2P(false);
+      startNewHand({ rules, seats: draftSeats, resetStacks: true });
     };
 
     $('createRoomBtn').onclick = () => {
       const rules = collectRulesFromDialog();
+      assistPolicy = $('assistPolicySelect').value;
       prefs.rules = rules;
+      savePrefs();
       setupP2P({ isHost: true, transport: $('p2pTransportSelect').value, role: 'player' });
+      $('modeDialog').close();
+      showToast(t.toastRoomCreated.replace('{code}', roomCode));
     };
     $('joinRoomBtn').onclick = () => {
       const code = P2P ? P2P.normalizeRoomCode($('joinRoomInput').value) : '';
       if (code.length < 4) { showToast(t.toastRoomRequired); return; }
       setupP2P({ isHost: false, roomCode: code, transport: $('p2pTransportSelect').value, role: 'player' });
+      $('modeDialog').close();
+      showToast(t.toastRoomJoined.replace('{code}', code));
     };
     $('spectateBtn').onclick = () => {
       const code = P2P ? P2P.normalizeRoomCode($('joinRoomInput').value) : '';
       if (code.length < 4) { showToast(t.toastRoomRequired); return; }
       setupP2P({ isHost: false, roomCode: code, transport: $('p2pTransportSelect').value, role: 'spectator' });
+      $('modeDialog').close();
+      showToast(t.toastRoomJoined.replace('{code}', code));
     };
     $('leaveToAiBtn').onclick = () => { cleanupP2P(true); playMode = 'solo'; startNewHand({}); };
     $('disconnectBtn').onclick = () => { cleanupP2P(false); playMode = 'solo'; startNewHand({}); };
@@ -6419,6 +6681,12 @@ const RELEASE = 'v001';
         clearTimeout(aiTimer);
         const restored = Core.importRecord($('ioTextarea').value);
         state = restored;
+        prefs.rules = Core.normalizeRules(state.rules);
+        prefs.playerCount = state.players.length;
+        seatConfigs = state.players.map((p, i) => ({
+          seat: i, name: p.name, isAI: p.isAI, aiLevel: p.aiLevel, stack: p.stack
+        }));
+        savePrefs();
         handNo = state.handNo;
         dealer = state.dealer;
         currentPuzzle = null;
@@ -6426,6 +6694,8 @@ const RELEASE = 'v001';
         recordedHandNo = -1;
         undoStack = [];
         redoStack = [];
+        clearSideshowReveal();
+        lastSideshowCount = Array.isArray(state.sideshowHistory) ? state.sideshowHistory.length : 0;
         $('ioDialog').close();
         showToast(t.toastRecordLoaded);
         renderAll();
@@ -6448,10 +6718,9 @@ const RELEASE = 'v001';
       $('helpDialog').showModal();
     };
     const bindAppearance = (feltId, colorId) => {
-      $(feltId).onchange = e => { prefs.felt = e.target.value; savePrefs(); applyFeltAndColor(); };
-      $(colorId).onchange = e => { prefs.fourColor = e.target.checked; savePrefs(); applyFeltAndColor(); };
+      if ($(feltId)) $(feltId).onchange = e => { prefs.felt = e.target.value; savePrefs(); applyFeltAndColor(); };
+      if ($(colorId)) $(colorId).onchange = e => { prefs.fourColor = e.target.checked; savePrefs(); applyFeltAndColor(); };
     };
-    bindAppearance('feltSelect', 'fourColorToggle');
     bindAppearance('helpFeltSelect', 'helpFourColor');
 
     for (const btn of document.querySelectorAll('[data-close]')) {
@@ -6471,10 +6740,19 @@ const RELEASE = 'v001';
     $('fatalReloadBtn').onclick = () => location.replace(location.href);
 
     document.addEventListener('keydown', ev => {
-      if (document.querySelector('dialog[open]')) return;
-      if (ev.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      if (document.querySelector('dialog[open]') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (ev.key === '?') {
         $('help').click();
+        return;
       }
+      if (curtainPending) return;
+      const k = ev.key.toLowerCase();
+      if (k === 's' && !$('seeCardsBtn').hidden && !$('seeCardsBtn').disabled) $('seeCardsBtn').click();
+      else if (k === 'f' && !$('foldBtn').disabled) $('foldBtn').click();
+      else if (k === 'c' && !$('callBtn').disabled) $('callBtn').click();
+      else if (k === 'r' && !$('raiseBtn').disabled) $('raiseBtn').click();
+      else if (k === 'z' && !$('undoBtn').disabled) $('undoBtn').click();
     });
   }
 

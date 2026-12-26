@@ -105,3 +105,18 @@ node tools/publish-app.mjs teen-patti --sync --queue
   - `stability-lint.mjs`：`PASS stability-lint teen-patti: 0 error(s), 0 warn(s)`。
   - `test-differential.mjs` / `test-properties.mjs` / `test-mutation.mjs`（12/12 KILLED）/ `test-crypto-p2p.mjs`：全數 PASS。
 - `[KNOWN_BUGS_CANDIDATE]` [短碼盲注即全下死角] 玩家於強制盲注（Boot/Ante/Blind）當下籌碼歸零即 All-in 時，開局若未即時結算或未跳過該席位，會將首手行動權交給 `stack === 0` 玩家並迫使其棄牌 -> `startHand` 須先檢查剩餘有籌碼席位數（≤1 且已 cover 即刻 `all_in_showdown`）並確保首手行動席位 `!allIn`。
+
+## REVIEW.md Top 3 與關鍵 Bug 修繕（2026-12-26 · `v002`）
+- **版本號**：`v001` → `v002`（`version.js`、`index.html`、`offline.html` 已同步重建）。
+- **修繕項目**：
+  1. **修補 `#modeDialog` P2P 流程衝突**：`draftMode === 'p2p'` 時隱藏底部 `#applyModeBtn` 避免覆蓋剛加入的房間；點擊 `#createRoomBtn` / `#joinRoomBtn` / `#spectateBtn` 成功發起連線後同步儲存規則、自動關閉 `#modeDialog` 並跳 Top-Layer Toast 提示房號。
+  2. **補齊比牌亮牌回饋與目標選擇**：比牌（`sideshow` / `sideshow_accept`）結束且牌局未終止時，於 `#sideshowBanner` 亮出對手 3 張 SVG 牌與勝負結果（3.8 秒自動收合）並同步短暫於座位亮牌；單一比牌目標直接顯示對象名稱，炸金花強制比牌 ≥2 位對象時點擊展開微型對象選單 `#sideshowTargetRow`。
+  3. **手機動作區減肥、44px 熱區與題庫曝光**：依場上存活人數動態切換顯示 `Sideshow`（≥3 人）與 `Show`（2 人）單鍵；將手機 `.mobile-quick-bar` 中與底部分頁重複的 `#mEvalBtn` 替換為直達 10 題經典題庫的 `#mPuzzleBtn`；`#puzzleBanner` 補上 `#puzzleRetryBtn`（重試本題）；手機按鈕補齊 44px 觸控熱區且維持 `390×844` 6 人桌 0px 水平溢出。
+  4. **多語系補齊、防呆與品質打磨**：消滅記分板（Hands/Wins/Net/Best）、動作標籤（BOOT/BLIND/CHAAL/PACK/SS）、座位設定（Human/AI Lv）、題庫按鈕（Play）、2-3-5 標籤與加密／封頂標籤之硬編碼英文，全數接入 `locales.js` 18 語系；移除 `#modeDialog` 重複外觀區（統一保留於 `?`）；`#resetScoreBtn` 加二次點擊防誤觸確認（4 秒自動復原）；`renderEval` 遇 `hero.folded` 顯示已棄牌狀態；`#ioImportBtn` 匯入後同步 `prefs.rules` 與 `seatConfigs`；新增桌機快捷鍵（`S`/`F`/`C`/`R`/`Z`）；L6 AI 補上低頻單挑平衡詐唬。
+- **全套自動化驗證（全數 PASS）**：
+  - `node tools/offline.mjs` + `node --test tools/verify.mjs`（16/16 PASS）
+  - `test-differential.mjs`、`test-properties.mjs`、`test-mutation.mjs`（12/12 KILLED）、`test-crypto-p2p.mjs`
+  - `calibrate-levels.mjs --deals 300`（5/5 單調遞增，`L6 vs L1 = +176.5 BB/100`，P95 `0.0ms`）
+  - `state-test.mjs`（1,000 games, 0 errors）
+  - `test-e2e-edge.mjs`（desktop 1280×800 = 0px, mobile 6p 390×844 = 0px, de/ar = 0px, errors = 0）
+  - `stability-lint teen-patti`（0 error / 0 warn）＋ `stability-smoke teen-patti`（5/5 gates）
