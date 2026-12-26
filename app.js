@@ -107,6 +107,30 @@
   let activeProofSession = null;
   let sealedClientHand = null; // Array<{slot, sealedHex, decrypted, card}> when blind in P2P!
   let pendingUndoReq = null;
+  let p2pSyncedSeq = -1;
+  let p2pSyncedHandNo = -1;
+
+  function cleanupP2P(voluntary) {
+    clearTimeout(aiTimer);
+    aiTimer = null;
+    if (net) {
+      try {
+        if (voluntary && typeof net.leaveVoluntarily === 'function') net.leaveVoluntarily();
+        else net.close();
+      } catch { /* ignore */ }
+      net = null;
+    }
+    peerSeatMap.clear();
+    isHost = false;
+    isSpectator = false;
+    mySeat = 0;
+    roomCode = '';
+    activeProofSession = null;
+    sealedClientHand = null;
+    pendingUndoReq = null;
+    p2pSyncedSeq = -1;
+    p2pSyncedHandNo = -1;
+  }
 
   const $ = id => document.getElementById(id);
 
@@ -342,6 +366,7 @@
 
   // ======== ZERO-TRUST MENTAL POKER P2P (TRUE SEALED BLIND CARDS!) ========
   function startP2PHand(rules) {
+    if (state && state.handNo >= handNo) handNo = state.handNo + 1;
     const pids = seatConfigs.map((_, i) => `seat${i}`);
     const session = MP.runFullProtocol(pids, { deckSize: 52, handSize: 3 });
     activeProofSession = session;
@@ -362,6 +387,8 @@
       deck: fullDeck
     });
     state.cryptoVerified = null;
+    p2pSyncedHandNo = state.handNo;
+    p2pSyncedSeq = state.seq || 0;
     sealedClientHand = envelopes[`seat${mySeat}`].map(e => ({ slot: e.slot, sealedHex: e.sealedHex, decrypted: false, card: null }));
 
     if (net) {
@@ -369,8 +396,7 @@
         net.sendTo(peerId, {
           type: 'tpt_private_hand',
           seat: seatIdx,
-          sealedEnvelope: envelopes[`seat${seatIdx}`],
-          ownerSecretKeys: session.participants[seatIdx].cardKeys.map(k => ({ d: k.d }))
+          sealedEnvelope: envelopes[`seat${seatIdx}`]
         });
       }
       broadcastP2PState();
@@ -394,16 +420,16 @@
 
   function handleSeeCards(seat) {
     if (!state || state.ended) return;
+    if (!Core.legalActions(state, seat).canSee) return;
     // In P2P, unseal own blind cards strictly upon clicking "See Cards"!
     if (playMode === 'p2p' && seat === mySeat && sealedClientHand && sealedClientHand.some(e => !e.decrypted)) {
       if (isHost && activeProofSession) {
-        const cards = activeProofSession.unsealOwnerEnvelope(`seat${seat}`, { [`seat${seat}`]: sealedClientHand });
-        state = Core.applyAction(state, seat, 'see');
-        if (net) broadcastP2PState();
-        renderAll();
+        activeProofSession.unsealOwnerEnvelope(`seat${seat}`, { [`seat${seat}`]: sealedClientHand });
+        performAction(seat, 'see');
         return;
       } else if (net) {
-        net.sendTo(net.hostPeerId, { type: 'tpt_action', seat, action: 'see' });
+        const reqId = `${mySeat}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`;
+        net.sendTo(net.hostPeerId, { type: 'tpt_action', seat, action: 'see', opts: { reqId } });
         return;
       }
     }
@@ -412,14 +438,16 @@
 
   function performAction(seat, action, opts) {
     if (!state || state.ended) return;
+    const reqOpts = Object.assign({}, opts || {});
+    if (!reqOpts.reqId) reqOpts.reqId = `${seat}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`;
     if (playMode === 'p2p' && !isHost) {
-      if (net) net.sendTo(net.hostPeerId, { type: 'tpt_action', seat, action, opts: opts || {} });
+      if (net) net.sendTo(net.hostPeerId, { type: 'tpt_action', seat, action, opts: reqOpts });
       return;
     }
 
     const prevSnap = Core.cloneState(state);
     try {
-      state = Core.applyAction(state, seat, action, opts);
+      state = Core.applyAction(state, seat, action, reqOpts);
     } catch (err) {
       showToast(err.message || 'Invalid move');
       return;
@@ -483,25 +511,33 @@
     const actor = state.players[actorSeat];
     if (!actor || !actor.isAI) return;
 
+    const expectedHand = state.handNo;
+    const expectedSeq = state.seq || 0;
+    const expectedEpoch = state.controllerEpoch || 0;
     aiTimer = setTimeout(() => {
       if (!state || state.ended) return;
+      if (state.handNo !== expectedHand || (state.seq || 0) !== expectedSeq || (state.controllerEpoch || 0) !== expectedEpoch) return;
       const curSeat = state.pendingSideshow ? state.pendingSideshow.target : state.turn;
-      if (curSeat !== actorSeat) return;
+      if (curSeat !== actorSeat || !state.players[actorSeat]?.isAI) return;
       const vs = Core.visibleState(state, actorSeat);
       const move = AI.chooseAction(vs, actorSeat, actor.aiLevel);
-      performAction(actorSeat, move.action, { targetSeat: move.targetSeat });
+      performAction(actorSeat, move.action, { targetSeat: move.targetSeat, controllerEpoch: expectedEpoch, seq: expectedSeq });
     }, 480);
   }
 
   // ======== UNDO / FORWARD (CONSTITUTION RULE) ========
   function handleUndo() {
-    if (!state || undoStack.length === 0) return;
+    if (!state) return;
     if (playMode === 'p2p') {
-      if (seatCountHuman() >= 2) {
+      const liveHumans = state.players.filter(p => !p.isAI).length;
+      if (!isHost || liveHumans >= 2) {
         if (net) net.broadcast({ type: 'undo_req', fromSeat: mySeat, fromName: state.players[mySeat]?.name || 'P' });
         showToast(t.waitingTarget);
         return;
       }
+      if (undoStack.length === 0) return;
+    } else {
+      if (undoStack.length === 0) return;
     }
     if (playMode === 'local' && seatCountHuman() >= 2) {
       pendingUndoReq = { fromName: state.players[viewingSeat]?.name || 'P' };
@@ -515,6 +551,7 @@
 
   function applyUndoSteps(stepBackToHuman) {
     if (!undoStack.length) return;
+    if (playMode === 'p2p' && !isHost) return;
     clearTimeout(aiTimer);
     const cur = Core.cloneState(state);
     redoStack.push(cur);
@@ -525,6 +562,8 @@
         state = undoStack.pop();
       }
     }
+    state.seq = (cur.seq || 0) + 1;
+    state.controllerEpoch = (cur.controllerEpoch || 0) + 1;
     resultDismissed = false;
     curtainPending = false;
     if (playMode === 'p2p' && isHost) broadcastP2PState();
@@ -533,9 +572,13 @@
 
   function handleForward() {
     if (!redoStack.length) return;
+    if (playMode === 'p2p' && !isHost) return;
     clearTimeout(aiTimer);
-    undoStack.push(Core.cloneState(state));
+    const cur = Core.cloneState(state);
+    undoStack.push(cur);
     state = redoStack.pop();
+    state.seq = (cur.seq || 0) + 1;
+    state.controllerEpoch = (cur.controllerEpoch || 0) + 1;
     resultDismissed = false;
     if (playMode === 'p2p' && isHost) broadcastP2PState();
     renderAll();
@@ -1107,6 +1150,7 @@
   }
 
   function loadPuzzle(id) {
+    clearTimeout(aiTimer);
     const loaded = Core.loadPuzzleState(id);
     currentPuzzle = loaded.puzzle;
     state = loaded.state;
@@ -1114,6 +1158,7 @@
     isSpectator = false;
     curtainPending = false;
     resultDismissed = false;
+    recordedHandNo = -1;
     undoStack = [];
     redoStack = [];
     viewingSeat = 0;
@@ -1236,8 +1281,7 @@
   // ======== P2P LOBBY & NETWORKING ========
   function setupP2P(opts) {
     if (!P2P) { showToast('P2P unavailable offline'); return; }
-    if (net) { net.close(); net = null; }
-    peerSeatMap.clear();
+    cleanupP2P(false);
     isHost = Boolean(opts.isHost);
     isSpectator = opts.role === 'spectator';
     roomCode = P2P.normalizeRoomCode(opts.roomCode) || P2P.genRoomCode();
@@ -1259,39 +1303,53 @@
         applyLanguage(lang);
       },
       onPeerJoin: (peerId, role) => {
-        if (!isHost) return;
+        if (!isHost || !state || !Array.isArray(state.players)) return;
         if (role === 'spectator') {
           net.sendTo(peerId, P2P.filterSpectatorMessage({ type: 'state_sync', state: Core.visibleState(state, -1) }));
           return;
         }
+        if (peerSeatMap.has(peerId)) return;
         // Assign first AI seat to joining human player
         const aiSeat = state.players.findIndex((p, idx) => idx > 0 && p.isAI && !Array.from(peerSeatMap.values()).includes(idx));
         if (aiSeat === -1) return;
+        clearTimeout(aiTimer);
         peerSeatMap.set(peerId, aiSeat);
         seatConfigs[aiSeat].isAI = false;
         seatConfigs[aiSeat].name = `P${aiSeat + 1}`;
         state.players[aiSeat].isAI = false;
         state.players[aiSeat].name = `P${aiSeat + 1}`;
+        state.controllerEpoch = (state.controllerEpoch || 0) + 1;
+        state.seq = (state.seq || 0) + 1;
         broadcastP2PState();
         renderAll();
       },
       onPeerLeave: (peerId, reason) => {
-        if (!isHost) return;
+        if (!isHost || !state || !Array.isArray(state.players)) return;
         const sIdx = peerSeatMap.get(peerId);
         peerSeatMap.delete(peerId);
-        if (sIdx != null && reason === 'voluntary' && state.players[sIdx]) {
+        if (Number.isInteger(sIdx) && (reason === 'voluntary' || reason === 'disconnect') && state.players[sIdx]) {
+          clearTimeout(aiTimer);
           state.players[sIdx].isAI = true;
           seatConfigs[sIdx].isAI = true;
+          state.controllerEpoch = (state.controllerEpoch || 0) + 1;
+          state.seq = (state.seq || 0) + 1;
           broadcastP2PState();
           renderAll();
+          scheduleAIIfNeeded();
         }
       },
       onMessage: (msg, fromPeer) => {
         if (msg.type === 'state_sync' && msg.state && Array.isArray(msg.state.players)) {
           if (!isHost) {
-            if (typeof msg.mySeat === 'number' && msg.mySeat >= 0) mySeat = msg.mySeat;
+            const incHand = Number.isInteger(msg.state.handNo) ? msg.state.handNo : 0;
+            const incSeq = Number.isInteger(msg.state.seq) ? msg.state.seq : 0;
+            if (incHand < p2pSyncedHandNo || (incHand === p2pSyncedHandNo && incSeq < p2pSyncedSeq)) {
+              return;
+            }
+            p2pSyncedHandNo = incHand;
+            p2pSyncedSeq = incSeq;
+            if (Number.isInteger(msg.mySeat) && msg.mySeat >= 0) mySeat = msg.mySeat;
             if (msg.assistPolicy) assistPolicy = msg.assistPolicy;
-            const prevTurn = state ? state.turn : -1;
             const clean = Object.assign({}, msg.state);
             clean.players = msg.state.players.map(p => Object.assign({}, p, {
               cards: Array.isArray(p.cards) ? p.cards : []
@@ -1304,11 +1362,12 @@
             clean.sidePots = Array.isArray(msg.state.sidePots) ? msg.state.sidePots : [];
             clean.deck = clean.deck || [];
             state = clean;
+            handNo = incHand;
+            dealer = Number.isInteger(clean.dealer) ? clean.dealer : 0;
             if (mySeat >= 0 && clean.players[mySeat]?.seen && sealedClientHand) {
               for (const e of sealedClientHand) e.decrypted = true;
             }
-            if (prevTurn !== state.turn) renderAll();
-            else renderAll();
+            renderAll();
           }
           return;
         }
@@ -1319,18 +1378,18 @@
         }
         if (msg.type === 'tpt_action' && isHost) {
           const seatIdx = peerSeatMap.get(fromPeer);
-          if (seatIdx === msg.seat) {
-            performAction(msg.seat, msg.action, msg.opts);
+          if (Number.isInteger(seatIdx) && seatIdx === msg.seat) {
+            performAction(seatIdx, msg.action, msg.opts);
           }
           return;
         }
-        if (msg.type === 'undo_req' && msg.fromSeat !== mySeat) {
+        if (msg.type === 'undo_req' && Number.isInteger(msg.fromSeat) && msg.fromSeat !== mySeat) {
           pendingUndoReq = { fromName: msg.fromName || 'Opponent', remotePeer: fromPeer };
           $('undoReqDesc').textContent = t.undoRequestDesc.replace('{name}', pendingUndoReq.fromName);
           $('undoReqDialog').showModal();
           return;
         }
-        if (msg.type === 'undo_reply' && isHost && msg.accepted) {
+        if (msg.type === 'undo_reply' && isHost && msg.accepted && Number.isInteger(peerSeatMap.get(fromPeer))) {
           applyUndoSteps(false);
         } else if (msg.type === 'undo_reply' && !msg.accepted) {
           showToast(t.toastUndoDenied);
@@ -1409,8 +1468,10 @@
 
     $('rebuyBtn').onclick = () => {
       const hs = activeHumanSeat();
-      if (state && hs >= 0) {
+      if (state && hs >= 0 && (playMode !== 'p2p' || isHost)) {
         state.players[hs].stack = state.rules.bootAmt * state.rules.buyInBoots;
+        state.seq = (state.seq || 0) + 1;
+        if (playMode === 'p2p' && isHost) broadcastP2PState();
         showToast(t.toastRebuy);
         renderAll();
       }
@@ -1486,9 +1547,7 @@
       if (draftMode === 'p2p') {
         setupP2P({ isHost: true, transport: $('p2pTransportSelect').value, role: 'player' });
       } else {
-        if (net) { net.close(); net = null; }
-        isSpectator = false;
-        roomCode = '';
+        cleanupP2P(false);
         startNewHand({ rules, seats: draftSeats, resetStacks: true });
       }
     };
@@ -1508,8 +1567,8 @@
       if (code.length < 4) { showToast(t.toastRoomRequired); return; }
       setupP2P({ isHost: false, roomCode: code, transport: $('p2pTransportSelect').value, role: 'spectator' });
     };
-    $('leaveToAiBtn').onclick = () => { if (net) { net.leaveVoluntarily(); net = null; } playMode = 'solo'; isSpectator = false; startNewHand({}); };
-    $('disconnectBtn').onclick = () => { if (net) { net.close(); net = null; } playMode = 'solo'; isSpectator = false; startNewHand({}); };
+    $('leaveToAiBtn').onclick = () => { cleanupP2P(true); playMode = 'solo'; startNewHand({}); };
+    $('disconnectBtn').onclick = () => { cleanupP2P(false); playMode = 'solo'; startNewHand({}); };
 
     // IO record dialog
     $('ioBtn').onclick = () => {
@@ -1520,17 +1579,23 @@
     $('ioCopyBtn').onclick = () => copyText($('ioTextarea').value);
     $('ioDownloadBtn').onclick = () => {
       const blob = new Blob([$('ioTextarea').value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.setAttribute('href', URL.createObjectURL(blob));
+      a.setAttribute('href', url);
       a.download = `teen-patti-hand-${state?.handNo || 1}.txt`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
     $('ioImportBtn').onclick = () => {
       try {
+        clearTimeout(aiTimer);
         const restored = Core.importRecord($('ioTextarea').value);
         state = restored;
+        handNo = state.handNo;
+        dealer = state.dealer;
         currentPuzzle = null;
         resultDismissed = false;
+        recordedHandNo = -1;
         undoStack = [];
         redoStack = [];
         $('ioDialog').close();
@@ -1578,6 +1643,7 @@
     $('fatalReloadBtn').onclick = () => location.replace(location.href);
 
     document.addEventListener('keydown', ev => {
+      if (document.querySelector('dialog[open]')) return;
       if (ev.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         $('help').click();
       }

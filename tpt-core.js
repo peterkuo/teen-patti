@@ -142,7 +142,7 @@
     const base = PRESETS[pName];
     const pc = Number(input.playerCount);
     const playerCount = Number.isInteger(pc) ? Math.max(2, Math.min(6, pc)) : 4;
-    const bootAmt = Number(input.bootAmt) > 0 ? Math.round(Number(input.bootAmt)) : 10;
+    const bootAmt = Number.isFinite(Number(input.bootAmt)) && Number(input.bootAmt) > 0 ? Math.round(Number(input.bootAmt)) : 10;
     const buyInBoots = [50, 100, 200].includes(Number(input.buyInBoots)) ? Number(input.buyInBoots) : 100;
     const maxBlindRounds = [2, 4, 6, 99].includes(Number(input.maxBlindRounds)) ? Number(input.maxBlindRounds) : base.maxBlindRounds;
     const potLimitMult = [0, 64, 128, 256].includes(Number(input.potLimitMult)) ? Number(input.potLimitMult) : base.potLimitMult;
@@ -509,6 +509,9 @@
       endReason: st.endReason,
       puzzleId: st.puzzleId || null,
       cryptoVerified: st.cryptoVerified == null ? null : Boolean(st.cryptoVerified),
+      seq: st.seq || 0,
+      controllerEpoch: st.controllerEpoch || 0,
+      processedReqIds: Array.isArray(st.processedReqIds) ? st.processedReqIds.slice() : [],
       pendingSideshow: st.pendingSideshow ? Object.assign({}, st.pendingSideshow) : null,
       players: st.players.map(p => ({
         seat: p.seat,
@@ -734,6 +737,9 @@
       endReason: null,
       puzzleId: o.puzzleId || null,
       cryptoVerified: null,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: [],
       pendingSideshow: null,
       players,
       sideshowHistory: [],
@@ -748,6 +754,18 @@
     if (lim > 0 && st.pot >= lim) {
       return settleHand(st, 'pot_limit', true);
     }
+    const withChips = st.players.filter(p => !p.allIn);
+    if (withChips.length === 0) {
+      return settleHand(st, 'all_in_showdown', true);
+    }
+    if (withChips.length === 1) {
+      const lone = withChips[0];
+      const maxAllIn = Math.max(...st.players.filter(p => p.seat !== lone.seat).map(p => p.contributed));
+      if (lone.contributed >= maxAllIn) return settleHand(st, 'all_in_showdown', true);
+      st.turn = lone.seat;
+    } else if (st.players[st.turn].allIn) {
+      st.turn = nextActiveSeat(st, st.dealer);
+    }
     return st;
   }
 
@@ -760,7 +778,7 @@
       };
     }
 
-    const p = st.players[seat];
+    const p = Number.isInteger(seat) ? st.players[seat] : undefined;
     if (!p || !p.activeInHand || p.folded) {
       return {
         canSee: false, canFold: false, canCall: false, canRaise: false,
@@ -861,11 +879,30 @@
   function applyAction(stInput, seat, action, opts) {
     const st = cloneState(stInput);
     const o = opts || {};
+    // Check idempotency, stale seq, and controllerEpoch BEFORE ended/legality checks.
+    if (typeof o.reqId === 'string' && o.reqId && st.processedReqIds.includes(o.reqId)) {
+      return st;
+    }
+    if (typeof o.seq === 'number' && Number.isFinite(o.seq) && o.seq < st.seq) {
+      return st;
+    }
+    if (typeof o.controllerEpoch === 'number' && Number.isFinite(o.controllerEpoch) && o.controllerEpoch < st.controllerEpoch) {
+      return st;
+    }
+    if (!Number.isInteger(seat)) throw new Error('Invalid seat');
     const leg = legalActions(st, seat);
     const p = st.players[seat];
 
     const record = extra => {
       st.actions.push(Object.assign({ seat, action, stakeAfter: st.currentStake, potAfter: st.pot }, extra || {}));
+    };
+    const commit = nextSt => {
+      nextSt.seq = (st.seq || 0) + 1;
+      if (typeof o.reqId === 'string' && o.reqId) {
+        nextSt.processedReqIds.push(o.reqId);
+        if (nextSt.processedReqIds.length > 100) nextSt.processedReqIds.shift();
+      }
+      return nextSt;
     };
 
     if (action === 'see') {
@@ -873,7 +910,7 @@
       p.seen = true;
       p.lastAction = 'see';
       record({ seen: true });
-      return st;
+      return commit(st);
     }
 
     if (action === 'sideshow_accept') {
@@ -893,11 +930,7 @@
       });
       st.pendingSideshow = null;
       record({ from: req.from, target: req.target, loser, tied: cmp === 0 });
-      const active = activeSeatsOf(st);
-      if (active.length <= 1) return settleHand(st, 'last_standing', false);
-      st.turn = nextActiveSeat(st, req.from);
-      if (st.turn === -1) return settleHand(st, 'all_in_showdown', true);
-      return st;
+      return commit(advanceAfterBet(st, req.from));
     }
 
     if (action === 'sideshow_decline') {
@@ -910,9 +943,7 @@
       st.players[req.target].lastAction = 'sideshow_declined';
       st.pendingSideshow = null;
       record({ from: req.from, target: req.target });
-      st.turn = nextActiveSeat(st, req.from);
-      if (st.turn === -1) return settleHand(st, 'all_in_showdown', true);
-      return st;
+      return commit(advanceAfterBet(st, req.from));
     }
 
     if (action === 'fold' || action === 'pack') {
@@ -920,12 +951,7 @@
       p.folded = true;
       p.lastAction = 'fold';
       record({});
-      const active = activeSeatsOf(st);
-      if (active.length <= 1) return settleHand(st, 'last_standing', false);
-      const next = nextActiveSeat(st, seat);
-      if (next === -1) return settleHand(st, 'all_in_showdown', true);
-      st.turn = next;
-      return st;
+      return commit(advanceAfterBet(st, seat));
     }
 
     if (action === 'call') {
@@ -939,7 +965,7 @@
       if (wasBlind) p.blindRounds++;
       p.lastAction = p.allIn ? 'allin' : (wasBlind ? 'blind' : 'chaal');
       record({ amount: pay, blind: wasBlind });
-      return advanceAfterBet(st, seat);
+      return commit(advanceAfterBet(st, seat));
     }
 
     if (action === 'raise') {
@@ -958,7 +984,7 @@
       else st.currentStake = Math.max(st.currentStake, newBlindStake);
       p.lastAction = p.allIn ? 'allin' : (wasBlind ? 'blind_2x' : 'raise');
       record({ amount: pay, blind: wasBlind });
-      return advanceAfterBet(st, seat);
+      return commit(advanceAfterBet(st, seat));
     }
 
     if (action === 'sideshow') {
@@ -984,21 +1010,14 @@
           cardsFrom: p.cards.slice(), cardsTarget: st.players[targetSeat].cards.slice()
         });
         record({ amount: pay, target: targetSeat, loser, forced: true, tied: cmp === 0 });
-        const lim = potLimitOf(st.rules);
-        if (lim > 0 && st.pot >= lim) return settleHand(st, 'pot_limit', true);
-        const active = activeSeatsOf(st);
-        if (active.length <= 1) return settleHand(st, 'last_standing', false);
-        const next = nextActiveSeat(st, seat);
-        if (next === -1) return settleHand(st, 'all_in_showdown', true);
-        st.turn = next;
-        return st;
+        return commit(advanceAfterBet(st, seat));
       }
 
       // Voluntary Indian sideshow: pause turn for target response!
       st.pendingSideshow = { from: seat, target: targetSeat, amount: pay };
       st.turn = targetSeat;
       record({ amount: pay, target: targetSeat, pending: true });
-      return st;
+      return commit(st);
     }
 
     if (action === 'show') {
@@ -1011,7 +1030,7 @@
       if (p.stack === 0) p.allIn = true;
       p.lastAction = 'show';
       record({ amount: pay, blind: wasBlind });
-      return settleHand(st, 'show', true);
+      return commit(settleHand(st, 'show', true));
     }
 
     throw new Error('Unknown action: ' + action);
@@ -1071,7 +1090,7 @@
 
     // Sideshow private memory: ONLY participants of that sideshow see the exchanged cards!
     const sideshowHistory = st.sideshowHistory.map(h => {
-      const isParty = st.ended || h.from === viewerSeat || h.target === viewerSeat;
+      const isParty = (st.ended && st.endReason !== 'last_standing') || h.from === viewerSeat || h.target === viewerSeat;
       if (isParty && !h.declined) {
         if (Array.isArray(h.cardsFrom)) for (const c of h.cardsFrom) if (!revealedCards.includes(c)) revealedCards.push(c);
         if (Array.isArray(h.cardsTarget)) for (const c of h.cardsTarget) if (!revealedCards.includes(c)) revealedCards.push(c);
@@ -1099,6 +1118,8 @@
       endReason: st.endReason,
       puzzleId: st.puzzleId || null,
       cryptoVerified: st.cryptoVerified,
+      seq: st.seq || 0,
+      controllerEpoch: st.controllerEpoch || 0,
       pendingSideshow: st.pendingSideshow ? Object.assign({}, st.pendingSideshow) : null,
       players,
       sideshowHistory,
@@ -1162,7 +1183,9 @@
         stack: Array.isArray(data.initialStacks) && Number(data.initialStacks[i]) > 0 ? Number(data.initialStacks[i]) : rules.bootAmt * rules.buyInBoots
       });
     }
-    let st = startHand({ rules, handNo: Number(data.handNo) || 1, dealer: Number(data.dealer) || 0, seats, deck });
+    const rawDealer = Number.isInteger(Number(data.dealer)) ? Number(data.dealer) : 0;
+    const normDealer = ((rawDealer % rules.playerCount) + rules.playerCount) % rules.playerCount;
+    let st = startHand({ rules, handNo: Number.isInteger(Number(data.handNo)) && Number(data.handNo) > 0 ? Number(data.handNo) : 1, dealer: normDealer, seats, deck });
     if (Array.isArray(data.actions)) {
       for (const item of data.actions) {
         if (st.ended) break;
@@ -1369,6 +1392,7 @@
       const rem = pz.extraPot - per * rules.playerCount;
       if (rem > 0) {
         st.players[0].contributed += rem;
+        st.players[0].stack = Math.max(200, st.players[0].stack - rem);
         st.pot += rem;
       }
     }

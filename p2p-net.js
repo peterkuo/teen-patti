@@ -63,9 +63,16 @@
         delete clone.sealedEnvelope;
         return clone;
       });
-      if (cleanState.deck) delete cleanState.deck;
-      if (cleanState.undealt) delete cleanState.undealt;
-      if (cleanState.sealedEnvelopes) delete cleanState.sealedEnvelopes;
+      delete cleanState.deck;
+      delete cleanState.undealt;
+      delete cleanState.sealedEnvelopes;
+      delete cleanState.seed;
+      delete cleanState.proof;
+      delete cleanState.undoStack;
+      delete cleanState.redoStack;
+      delete cleanState.processedReqIds;
+      delete cleanState.initialDeal;
+      delete cleanState.ownerSecretKeys;
       return Object.assign({}, msg, { state: cleanState });
     }
     if (msg.type === 'tpt_deal') {
@@ -74,6 +81,9 @@
       delete clean.sealedEnvelopes;
       delete clean.deck;
       delete clean.undealt;
+      delete clean.seed;
+      delete clean.proof;
+      delete clean.ownerSecretKeys;
       return clean;
     }
     return msg;
@@ -374,7 +384,7 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }

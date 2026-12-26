@@ -92,3 +92,16 @@ node tools/publish-app.mjs teen-patti --sync --queue
 - **正式網址 / Pages**：[https://peterkuo.github.io/teen-patti/](https://peterkuo.github.io/teen-patti/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `f8b998648f5b38e98ff64f8c82b58f0f78535883`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 七點式靜態審查與 1,000 局無頭壓測（2026-12-26）
+- **審查與局部修復摘要**（14 項，涵蓋 `tpt-core.js`、`p2p-net.js`、`app.js`，並重建 `offline.html`）：
+  1. `tpt-core.js`：`applyAction` 前置 `reqId` 冪等（上限 100）、舊 `seq` 與舊 `controllerEpoch` 丟棄（置於 `ended`/合法性判斷前）；`normalizeRules` 的 `bootAmt` 改 `Number.isFinite`；`legalActions`/`applyAction` 驗 `Number.isInteger(seat)`；`startHand` 處理短碼 Boot 即 All-in 立即結算或跳過該席位；`fold`/`sideshow_accept`/`sideshow_decline`/強制 `sideshow` 統一收斂 `advanceAfterBet`；`visibleState` 於 `last_standing` 不再對第三人揭露 `sideshowHistory` 暗牌並輸出 `seq`/`controllerEpoch`；`importRecord` 正規化 `dealer`/`handNo`；`loadPuzzleState` 將 `extraPot` 餘數自 `players[0].stack` 扣除保持總籌碼守恆。
+  2. `p2p-net.js`：`filterSpectatorMessage` 補清 `seed`、`proof`、`undoStack`、`redoStack`、`processedReqIds`、`initialDeal`、`ownerSecretKeys`；`close()` 清空 `heartbeatTimer = null`。
+  3. `app.js`：新增集中式 `cleanupP2P()`；`state_sync` 驗 `(handNo, seq)` 防亂序並於 `startP2PHand` 局中重開遞增 `handNo`；`tpt_private_hand` 移除多餘 49 張 `ownerSecretKeys`；`handleSeeCards` 先預檢 `canSee` 再解封並統一走 `performAction` 附 `reqId`；房主 `tpt_action`/`undo_reply` 強制 `Number.isInteger(seatIdx)`；嚴禁 P2P 客端對脫敏快照執行悔棋／前進／`rebuy` 並在房主 Undo/Redo 後覆寫遞增 `seq`/`controllerEpoch`；`scheduleAIIfNeeded` 綁定 `(handNo, seq, controllerEpoch)` 並重檢 `isAI`；`onPeerJoin`/`onPeerLeave`（含 `disconnect`）遞增版本號並補叫 `scheduleAIIfNeeded()`；`loadPuzzle`/`ioImportBtn` 清舊計時器與 `recordedHandNo`；`ioDownloadBtn` 釋放 Blob URL；全域 `keydown` 檢查 `dialog[open]`。
+- **驗證結果**：
+  - `node tools/state-test.mjs`：`PASS: [teen-patti] 1000 games, 0 errors`（另以 `--expose-gc` 實測 100→1000 局 heap 穩定於 `4.56→5.06MB`，delta `+0.50MB` 無洩漏；未帶 `--expose-gc` 時因 `ak47` 窮舉暫存物件觸發延遲 GC，設 `maxHeapGrowthMB: 100` 並對 `deriveUIState` 內 `ak47` 重複 `evaluateDecision` 節流）。
+  - `node tools/offline.mjs`：已重建（與 `verify.mjs` 一致）。
+  - `node --test tools/verify.mjs`：16/16 PASS。
+  - `stability-lint.mjs`：`PASS stability-lint teen-patti: 0 error(s), 0 warn(s)`。
+  - `test-differential.mjs` / `test-properties.mjs` / `test-mutation.mjs`（12/12 KILLED）/ `test-crypto-p2p.mjs`：全數 PASS。
+- `[KNOWN_BUGS_CANDIDATE]` [短碼盲注即全下死角] 玩家於強制盲注（Boot/Ante/Blind）當下籌碼歸零即 All-in 時，開局若未即時結算或未跳過該席位，會將首手行動權交給 `stack === 0` 玩家並迫使其棄牌 -> `startHand` 須先檢查剩餘有籌碼席位數（≤1 且已 cover 即刻 `all_in_showdown`）並確保首手行動席位 `!allIn`。
