@@ -107,6 +107,11 @@ node tools/publish-app.mjs teen-patti --sync --queue
 - `[KNOWN_BUGS_CANDIDATE]` [短碼盲注即全下死角] 玩家於強制盲注（Boot/Ante/Blind）當下籌碼歸零即 All-in 時，開局若未即時結算或未跳過該席位，會將首手行動權交給 `stack === 0` 玩家並迫使其棄牌 -> `startHand` 須先檢查剩餘有籌碼席位數（≤1 且已 cover 即刻 `all_in_showdown`）並確保首手行動席位 `!allIn`。
 
 ## REVIEW.md Top 3 與關鍵 Bug 修繕（2026-12-26 · `v002`）
+- **`v004`（2026-12-27，Wave 2 撲克家族對齊）**：
+  - **`R163` 綠絨桌校準護眼主題**：6 組色票＋自訂 `<input type="color">`（含亮度自動推導表層與 ≥7:1 文字對比）、深色模式記牌器/評估/賠率/結算全面 token 化（`--suit-red: #ff8c82`、`--suit-black: var(--ink)`、四色花色深色提亮）。
+  - **桌機可調寬側欄與容器響應縮放**：新增 `#paneResizer`（`300px–50%` 上限 `640px`、雙擊重設 `344px`、鍵盤可調、記憶持久化）及 `@container sidepane` 階梯放大記牌器與數字。
+  - **P2P 連線大廳與規範拉齊**：`#p2pLobbyBox` 補「連線大廳」標題（收斂於 `☰ 模式`、單機首屏純淨）；`#language` 移入「？」外觀偏好（`R100`，補齊 18 語系 `language` 標籤）；`#helpDialog` 移至首個 `<dialog>`（`R168`）；對齊 `R105`/`R115`/`R154` 並更新 `version.js`、`index.html`、`offline.html`（`v004`）。
+  - **驗收全過**：`verify.mjs` 16/16、`stability-lint` 0 error/0 warn、`differential`/`properties`/`crypto-p2p`/`state-test` (1000 games, 0 errors)、`test-e2e-edge.mjs` (0 errors)、`stability-smoke` 8/8。
 - **版本號**：`v001` → `v002`（`version.js`、`index.html`、`offline.html` 已同步重建）。
 - **修繕項目**：
   1. **修補 `#modeDialog` P2P 流程衝突**：`draftMode === 'p2p'` 時隱藏底部 `#applyModeBtn` 避免覆蓋剛加入的房間；點擊 `#createRoomBtn` / `#joinRoomBtn` / `#spectateBtn` 成功發起連線後同步儲存規則、自動關閉 `#modeDialog` 並跳 Top-Layer Toast 提示房號。
