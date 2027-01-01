@@ -461,6 +461,7 @@
     document.documentElement.dataset.felt = prefs.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt;
     if ($('helpFourColor')) $('helpFourColor').checked = prefs.fourColor;
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = prefs.aiSpeed || 'normal';
     applyShellTheme();
     renderAll();
   }
@@ -714,8 +715,33 @@
     }
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = { slow: 1400, normal: 900, fast: 450 };
+  function currentAiDelay() { return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal; }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAIIfNeeded() {
     clearTimeout(aiTimer);
+    aiTimer = null;
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!state || state.ended) return;
     if (playMode === 'p2p' && !isHost) return;
     const actorSeat = state.pendingSideshow ? state.pendingSideshow.target : state.turn;
@@ -726,7 +752,10 @@
     const expectedHand = state.handNo;
     const expectedSeq = state.seq || 0;
     const expectedEpoch = state.controllerEpoch || 0;
-    aiTimer = setTimeout(() => {
+    const runMove = () => {
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (!state || state.ended) return;
       if (state.handNo !== expectedHand || (state.seq || 0) !== expectedSeq || (state.controllerEpoch || 0) !== expectedEpoch) return;
       const curSeat = state.pendingSideshow ? state.pendingSideshow.target : state.turn;
@@ -734,7 +763,10 @@
       const vs = Core.visibleState(state, actorSeat);
       const move = AI.chooseAction(vs, actorSeat, actor.aiLevel);
       performAction(actorSeat, move.action, { targetSeat: move.targetSeat, controllerEpoch: expectedEpoch, seq: expectedSeq });
-    }, 480);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, currentAiDelay());
   }
 
   // ======== UNDO / FORWARD (CONSTITUTION RULE) ========
@@ -794,6 +826,8 @@
     resultDismissed = false;
     if (playMode === 'p2p' && isHost) broadcastP2PState();
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (playMode === 'solo' && !redoStack.length) scheduleAIIfNeeded();
   }
 
   // ======== RENDERING ========
@@ -1878,6 +1912,7 @@
       $('modeDialog').close();
       cleanupP2P(false);
       startNewHand({ rules, seats: draftSeats, resetStacks: true });
+      applyLanguage(lang);
     };
 
     $('createRoomBtn').onclick = () => {
@@ -1961,8 +1996,19 @@
     $('help').onclick = () => {
       if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt;
       if ($('helpFourColor')) $('helpFourColor').checked = prefs.fourColor;
+      if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = prefs.aiSpeed || 'normal';
       $('helpDialog').showModal();
     };
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     const bindAppearance = (feltId, colorId) => {
       if ($(feltId)) $(feltId).onchange = e => { prefs.felt = e.target.value; savePrefs(); applyFeltAndColor(); };
       if ($(colorId)) $(colorId).onchange = e => { prefs.fourColor = e.target.checked; savePrefs(); applyFeltAndColor(); };

@@ -138,3 +138,15 @@ node tools/publish-app.mjs teen-patti --sync --queue
   - `node --test tools/verify.mjs`：16/16 PASS。
   - `stability-lint.mjs`：0 error / 0 warn。
   - `node tools/test-e2e-edge.mjs`：`desktop(1280x800)=0px tableH=782 cardW=85 d6=0px, mobile6p(390x844)=0px, de/ar/arDesk=0px, eval-btn+result-x+hit-test=OK, seat-labels=OK, errors=0`。
+
+## 2026-12-29 · wave1 TEEN-PATTI-P1-001
+
+單人前進至歷史末端才交回既有 scheduleAIIfNeeded 判斷下一手。保留中途回看，不改叫牌、出牌、棋力、同機或連線規則。 Chrome 桌機及手機尺寸離線檔、專案測試 16 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## 2026-12-29 · wave5 TEEN-PATTI-P2-001
+
+已修正「同機交接仍顯示單人對電腦」。Chrome 本機與離線版回測及專案驗證 16 項通過，靜態檢查無新增項目。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 16 項及 strict 通過。沿用本機候選，未提交、未發布。

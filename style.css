@@ -743,3 +743,5 @@ html[data-felt="linen"] .self-info strong { color: #7a4b00; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }

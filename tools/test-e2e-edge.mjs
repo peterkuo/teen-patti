@@ -151,7 +151,7 @@ try {
       heroSeen: window.TeenPattiApp.getState().heroSeen,
       undoText: document.getElementById('undoBtn')?.textContent,
       fwdText: document.getElementById('redoBtn')?.textContent,
-      moreAppsHref: document.getElementById('moreAppsLink')?.href,
+      moreAppsHref: document.getElementById('moreApps')?.href,
       fbHref: document.getElementById('feedbackLink')?.href,
       selfInfo: document.getElementById('selfInfo')?.textContent,
       scoreScope: document.getElementById('scoreScopeNote')?.textContent,
